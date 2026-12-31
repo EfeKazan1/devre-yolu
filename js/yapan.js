@@ -1,7 +1,7 @@
 // Uygulamayı yapan kişinin bilgileri; kartı app.js çizer (meCard, vMe) / the maker's details, drawn by app.js
 "use strict";
 const ME = {
-  n: "Efe Kazan", r: ["Bilgisayar mühendisliği öğrencisi, gömülü sistemler geliştiricisi", "Computer engineering student, embedded systems developer"],
+  n: "Süleyman Efe Kazan", r: ["Bilgisayar mühendisliği öğrencisi, gömülü sistemler geliştiricisi", "Computer engineering student, embedded systems developer"],
   gh: "https://github.com/EfeKazan1", li: "https://www.linkedin.com/in/s%C3%BCleyman-efe-kazan-0a21632b8/", web: "https://efekazan1.github.io/devre-yolu/",
   bio: ["Aydın Adnan Menderes Üniversitesi Bilgisayar Mühendisliği 3. sınıf öğrencisiyim. Gömülü sistemler, robotik ve IoT üzerine çalışıyorum. Bir kütüphaneyi çağırmakla yetinmek yerine altında ne olduğunu anlamayı seviyorum.", "I am a third-year computer engineering student at Aydın Adnan Menderes University, working on embedded systems, robotics and IoT. I like to understand what sits underneath a library, not just call it."],
   p: [

@@ -24,6 +24,6 @@ Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygul
 
 ## Yapan
 
-**Efe Kazan** · [GitHub](https://github.com/EfeKazan1) · [LinkedIn](https://www.linkedin.com/in/s%C3%BCleyman-efe-kazan-0a21632b8/)
+**Süleyman Efe Kazan** · [GitHub](https://github.com/EfeKazan1) · [LinkedIn](https://www.linkedin.com/in/s%C3%BCleyman-efe-kazan-0a21632b8/)
 
 Fotoğrafların kaynakları ve lisansları uygulamada: Ayarlar > Fotoğrafların kaynakları.
