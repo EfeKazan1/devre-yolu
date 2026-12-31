@@ -285,3 +285,6 @@ ${g("cekirdek", `<rect x="214" y="170" width="28" height="20" rx="2" fill="#2624
 ${g("yazilim", `<rect x="250" y="170" width="30" height="20" rx="2" fill="#14130f" stroke="#ffc72e"/><g class="${on("yazilim") ? "cd" : ""}" stroke="#ffd968" stroke-width="2"><path d="M254 175h12"/><path d="M258 179h16"/><path d="M258 183h9"/><path d="M254 187h5"/></g>`)}
 </g>${wave(202, .5, "b")}</svg>`;
 };
+// Sistemler üniteleri konumla değil nesneyle tutar; araya ünite eklenince kaymaz. Yeni ünite: unitBefore(..., { sy: "guc" })
+SYS.forEach(s => { s.us = s.u.map(x => { const [, a, b] = /^([a-z]+)(\d+)$/.exec(x); return TRACKS.find(t => t.id == a).units[b]; }); });
+const unitSys = () => TRACKS.forEach(t => t.units.forEach(u => { if (u.sy && !SYS.some(s => s.us.includes(u))) SYS.find(s => s.id == u.sy).us.push(u); }));

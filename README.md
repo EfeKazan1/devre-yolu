@@ -16,10 +16,12 @@ Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygul
 
 ## İçinde ne var?
 
-- 237 ders: gömülü yazılım, elektronik, otonomi (Python, Raspberry Pi, ROS 2), algoritma
-- Şema okuma, devreyi kendin bağlama, akımın yolunu izleme
-- Arıza masası: ölçüm yaparak nedeni bulma
-- 28 simülasyon, günlük sınav, yanlışların tekrarı
+- 339 ders, 47 ünite: gömülü yazılım, elektronik, otonomi (Python, Raspberry Pi, ROS 2, SLAM, Nav2), algoritma
+- Sıfırdan başlar: her ünitenin başında uzun bir tanıtım var, ilk ünite kartı tanıtır
+- Her konu iki turda biter: önce öğren, sonra karışık sırayla tekrar et
+- 13 bulmaca türü: labirentte lidar, devre sudokusu, pin yerleştirme, görev zamanlama, durum makinesi...
+- 37 simülasyon ve ekranda okunan 16 datasheet özeti (ATmega328P, IRLZ44N, MPU-6050, BMS...)
+- Şema okuma, devreyi kendin bağlama, arıza masası, günlük sınav, yanlışların tekrarı
 - VS Code'da yazılan 18 C ve Python görevi: Lab > Kod görevleri
 
 ## Yapan
