@@ -6,7 +6,7 @@ Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygul
 
 Kurulum yok, ücretsiz, hesap açmadan da denenir. Düğmeye basınca tarayıcıda açılır: **https://efekazan1.github.io/devre-yolu/**
 
-**English:** Learn embedded systems by doing, from your first Arduino LED to ATmega328P registers: 377 lessons, in Turkish and English. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, works offline, and an account is optional.
+**English:** Learn embedded systems by doing, from your first Arduino LED to ATmega328P registers: 421 lessons, in Turkish and English. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, works offline, and an account is optional.
 
 [![Devre Yolu](simge/paylas.png)](https://efekazan1.github.io/devre-yolu/)
 
@@ -29,14 +29,16 @@ E-posta ve şifreyle hesap açarsan ilerlemen telefonda ve bilgisayarda aynı ka
 
 ## İçinde ne var?
 
-- 377 ders, 50 ünite: gömülü yazılım, elektronik, otonomi (Python, Raspberry Pi, ROS 2, SLAM, Nav2), algoritma
+- 421 ders, 53 ünite: gömülü yazılım, elektronik, otonomi (Python, Raspberry Pi, ROS 2, SLAM, Nav2), algoritma
 - Sıfırdan başlar: her ünitenin başında uzun bir tanıtım var, ilk ünite kartı tanıtır
 - Her konu iki turda biter: önce öğren, sonra karışık sırayla tekrar et
-- 14 bulmaca türü: ROS 2 masası, labirentte lidar, devre sudokusu, pin yerleştirme, görev zamanlama, durum makinesi...
-- 48 deneylik laboratuvar: her simülasyon önce anlatılır, sonra adım adım denenir ve ne olduğu söylenir. En sonda "Sıra sende": 150 üreteç her turda yeni sorular kurar, turlar geçtikçe zorlaşır
-- Gömülü yolunda 10 elektronik durağı: bir bölüm bitince ona denk gelen elektronik bölümü önerilir, o bitince gömülüde kaldığın yere dönersin
-- Ekranda okunan 16 datasheet özeti (ATmega328P, IRLZ44N, MPU-6050, BMS...) ve ATmega328P'den 30 register sayfası ve tablo
-- Gömülü yol sıfırdan başlar: önce Arduino ve küçük projeler, sonra bitler, sonra DDRB ve PORTB, sonra datasheet okumak ve timer
+- 17 bulmaca türü: ROS 2 masası, labirentte lidar, devre sudokusu, pin yerleştirme, görev zamanlama, durum makinesi...
+- 52 deneylik laboratuvar: her simülasyon önce anlatılır, sonra adım adım denenir ve ne olduğu söylenir. En sonda "Sıra sende": 166 üreteç her turda yeni sorular kurar, turlar geçtikçe zorlaşır
+- Dört yol paralel ilerler: bir gömülü bölümü bitince ona denk gelen elektronik, otonomi ya da algoritma bölümü önerilir (32 durak), o bitince gömülüde kaldığın yere dönersin
+- Kod yapbozu: hazır C, Python ve algoritma parçalarını doğru sıraya koy, çalıştır, sonucu gör (41 yapboz)
+- ROS 2 sıfırdan: node, topic, servis, action, parametre ve launch, hepsi tek bir kaplumbağa üstünde
+- Ekranda okunan 16 datasheet özeti (ATmega328P, IRLZ44N, MPU-6050, BMS...) ve ATmega328P'den 39 register sayfası ve tablo
+- Gömülü yol sıfırdan başlar: önce Arduino ve küçük projeler, sonra bitler, sonra DDRB ve PORTB, derleyici ve linker, datasheet okumak ve timer. UART, I2C ve SPI önce Arduino ile, sonra register'larla anlatılır, Modbus ve CAN STM32'den sonra gelir
 - Hesap makinesi istemez: sorular mantık ister, telefonda dokunarak cevaplanır
 - Şema okuma, devreyi kendin bağlama, arıza masası, günlük sınav, yanlışların tekrarı
 - VS Code'da yazılan 18 C ve Python görevi: Lab > Kod görevleri
