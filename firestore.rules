@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Herkes yalnız kendi ilerlemesini okur, yazar ve siler
+    match /ilerleme/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kod'])
+        && request.resource.data.kod is string
+        && request.resource.data.kod.size() < 300000;
+    }
+  }
+}

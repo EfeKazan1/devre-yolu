@@ -4,9 +4,9 @@ Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygul
 
 <a href="https://efekazan1.github.io/devre-yolu/"><img src="simge/ac.png" width="300" alt="Uygulamayı aç"></a>
 
-Kurulum yok, hesap yok, ücretsiz. Düğmeye basınca tarayıcıda açılır: **https://efekazan1.github.io/devre-yolu/**
+Kurulum yok, ücretsiz, hesap açmadan da denenir. Düğmeye basınca tarayıcıda açılır: **https://efekazan1.github.io/devre-yolu/**
 
-**English:** Learn embedded systems by doing. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, no account, works offline.
+**English:** Learn embedded systems by doing. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, works offline, and an account is optional.
 
 [![Devre Yolu](simge/paylas.png)](https://efekazan1.github.io/devre-yolu/)
 
@@ -17,7 +17,7 @@ Kurulum yok, hesap yok, ücretsiz. Düğmeye basınca tarayıcıda açılır: **
 3. Her konu iki turda biter: önce öğrenirsin, sonra karışık sırayla tekrar edersin.
 4. Sıkılınca **Bulmaca**'ya, **Arıza masası**'na ya da **Sınav**'a geç.
 
-İlerlemen kendi cihazında saklanır. Başka cihaza Ayarlar'daki kodla taşırsın.
+E-posta ve şifreyle hesap açarsan ilerlemen telefonda ve bilgisayarda aynı kalır: nereden girersen gir, kaldığın yerden devam edersin. Hesapsız oynarsan ilerleme yalnız o cihazda durur.
 
 ## Telefona kur
 
@@ -48,6 +48,8 @@ python3 -m http.server 8000
 ```
 
 Sonra tarayıcıda `http://localhost:8000` adresini aç.
+
+Giriş için Google Firebase kullanılır. Kendi kopyanı yayınlarsan `js/hesap-ayar.js` dosyasına kendi Firebase ayarını yaz; boş bırakırsan giriş görünmez, her şey hesapsız çalışır. Kayıt kuralları `firestore.rules` dosyasında.
 
 ## Yapan
 

@@ -1,0 +1,27 @@
+/* Giriş ekranı ve hesap bölümü, yalnız web sürümünde / sign-in screen and account block, web build only */
+.hs .pbody{padding:0}
+.hs-b{position:relative;height:clamp(158px,27vh,250px);overflow:hidden;background:var(--mask);color:var(--on)}.hs-b>.tr{position:absolute;inset:0;width:100%;height:100%}
+.hs-b>b{position:absolute;left:20px;top:calc(16px + env(safe-area-inset-top,0px));font-size:21px}.hs-b>div{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;z-index:1}.hs-b .pill{color:inherit}
+.hs-s{position:absolute;left:50%;bottom:6px;height:calc(100% - 50px - env(safe-area-inset-top,0px));transform:translateX(-50%)}
+.hs-s .k{fill:#14130f}.hs-s .h{fill:none;stroke:#14130f;stroke-width:5}.hs-s .p{stroke:#fff6d8;stroke-width:5;stroke-dasharray:13 87;animation:hsp 2.6s linear infinite}.hs-s .g{animation-direction:reverse;animation-delay:-1.3s}@keyframes hsp{from{stroke-dashoffset:13}to{stroke-dashoffset:-87}}
+.hs-s .b{stroke:#8f7220;stroke-width:3;fill:none}.hs-s .c{fill:#ffc72e}.hs-s .y{animation:hsy 2.6s steps(1) infinite}@keyframes hsy{50%{fill:#5c4a14}}.hs-s .o{fill:#14130f;stroke:#8f7220;stroke-width:3}
+.hs-f{width:100%;max-width:476px;margin:auto;padding:20px 20px calc(28px + env(safe-area-inset-bottom,0px))}.hs-f h1{font-size:clamp(25px,6.4vw,34px);margin-bottom:12px}.hs-f .seg{margin-bottom:18px}.hs-f>.btn{margin-top:10px}
+.hs-f form{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 64px}.hs-a{height:90px}.hs-u{height:42px;display:flex;align-items:flex-start;font-size:15.5px}.hs-u .lnk{min-height:32px}.hs-f form>*{grid-column:1}.hs-f form>.btn{grid-column:1/-1}
+.hs label{display:block;font-weight:600;font-size:15.5px;line-height:24px;margin-bottom:2px}.hs-a>div{position:relative}
+.hs-a input,#hs-x input{width:100%;height:52px;padding:0 14px;border:2px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font-size:17px;font-weight:500}.hs-a input:focus,#hs-x input:focus{outline:0;border-color:var(--acc)}#h-s{padding-right:78px}#h-g{position:absolute;right:2px;top:2px;height:48px;padding:0 12px;font-weight:700;font-size:15px;color:var(--dim)}#h-g:hover{color:var(--ink)}
+.hs-a input:-webkit-autofill{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 60px var(--card) inset;caret-color:var(--ink)}
+.hs-k{position:absolute;right:0;top:0;width:64px;height:222px;font:700 15px/1 "JetBrains Mono",monospace}.hs-k path{fill:none;stroke:var(--line);stroke-width:4;transition:stroke .25s,fill .25s}.hs-k .g{fill:var(--card)}.hs-k text{fill:var(--dim);font-size:14px}
+.hs-k.a1 .a,.hs-k.b1 .b,.hs-k.a1.b1 .c{stroke:var(--sol)}.hs-k.a1 .ta,.hs-k.b1 .tb{fill:var(--ink)}.hs-k.a1.b1 .g{fill:var(--y);stroke:var(--y)}.hs-k.a1.b1 .g+text{fill:#14130f}
+.hs-f form>.btn{background:var(--soft);color:var(--ink);transition:background .25s .12s}.hs-f form.on>.btn{background:var(--mask);color:var(--on)}.hs-f form>.btn:disabled{background:var(--line);color:var(--ink)}
+.hs-m{margin:12px 0 0;min-height:26px;font-weight:600;line-height:1.4}.hs-m.on{padding:2px 0 2px 16px;background:var(--hz) 0 0/6px 100% no-repeat}.hs-m .lnk{min-height:28px}#h-a{display:block;margin:4px auto 0;font-size:17px;min-height:44px}.hs-f .cr{margin-top:14px}
+@media(min-width:900px){.hs .pbody{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr)}.hs-b{height:auto;min-height:100%}.hs-b>b{left:30px;top:22px;font-size:23px}.hs-b>div{position:fixed;right:20px;top:14px}.hs-b .pill{color:var(--ink)}.hs-s{width:min(88%,620px);height:auto;top:50%;bottom:auto;transform:translate(-50%,-50%)}.hs-f{padding:70px 28px 40px}}
+@media(max-height:620px) and (max-width:899px){.hs-b{height:128px}}
+/* Ayarlar ve üst menü / settings and top bar */
+.hs-h{margin:18px 0 16px;padding:18px 0 4px;border-top:1px solid var(--line)}.wrap .hs-h h3{margin:0 0 6px}.hs-h>b{font-size:18px;overflow-wrap:anywhere}.hs-h p{margin:2px 0 14px}.hs-h .row2{align-items:center;gap:16px}#hs-d{color:var(--dim);font-size:15.5px}.hs-h .cr{margin-top:12px}
+#hs-x label{display:block;font-weight:600;margin-bottom:6px}#hs-x>div{display:flex;gap:10px;max-width:480px;flex-wrap:wrap}#hs-x input{flex:1 1 200px;width:auto}#hs-x .btn{min-height:52px}#hs-x p{margin:10px 0 0;font-weight:600}
+.hs-p{position:relative}.hs-p.wt::after{content:"";position:absolute;right:5px;top:9px;width:8px;height:8px;background:var(--sol)}.hs-p .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wel .pfoot .lnk{display:block;margin:8px auto 0}@media(max-width:640px){.hs-q{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:start;gap:4px 14px}.hs-q::before{margin-top:4px}.hs-q .btn{grid-column:2;grid-row:2;justify-self:start;margin-top:8px}.hs-q .kx{grid-column:3;grid-row:1}}.mvd{margin-top:24px}.mvd summary{font-weight:600}
+/* dar ekranda tema düğmesi tek simge olur, hesap simgesine yer açılır / one theme icon on narrow screens makes room */
+@media(max-width:519px){.row:has(.hs-p) .thm{grid-template-columns:1fr;border:0}.row:has(.hs-p) .thm .on{display:none}.row:has(.hs-p) .thm button{width:42px;height:44px}}
+@media(min-width:1000px){.hs-p.wt::after{right:auto;left:18px;top:2px;background:var(--al)}}
+@media(prefers-reduced-motion:reduce){.hs-s .p{display:none}}
