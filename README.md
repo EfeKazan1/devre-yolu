@@ -33,7 +33,8 @@ E-posta ve şifreyle hesap açarsan ilerlemen telefonda ve bilgisayarda aynı ka
 - Sıfırdan başlar: her ünitenin başında uzun bir tanıtım var, ilk ünite kartı tanıtır
 - Her konu iki turda biter: önce öğren, sonra karışık sırayla tekrar et
 - 14 bulmaca türü: ROS 2 masası, labirentte lidar, devre sudokusu, pin yerleştirme, görev zamanlama, durum makinesi...
-- 48 deneylik laboratuvar: her simülasyon önce anlatılır, sonra adım adım denenir ve ne olduğu söylenir
+- 48 deneylik laboratuvar: her simülasyon önce anlatılır, sonra adım adım denenir ve ne olduğu söylenir. En sonda "Sıra sende": 150 üreteç her turda yeni sorular kurar, turlar geçtikçe zorlaşır
+- Gömülü yolunda 10 elektronik durağı: bir bölüm bitince ona denk gelen elektronik bölümü önerilir, o bitince gömülüde kaldığın yere dönersin
 - Ekranda okunan 16 datasheet özeti (ATmega328P, IRLZ44N, MPU-6050, BMS...) ve ATmega328P'den 30 register sayfası ve tablo
 - Gömülü yol sıfırdan başlar: önce Arduino ve küçük projeler, sonra bitler, sonra DDRB ve PORTB, sonra datasheet okumak ve timer
 - Hesap makinesi istemez: sorular mantık ister, telefonda dokunarak cevaplanır

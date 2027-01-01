@@ -1,0 +1,15 @@
+// Gömülü yolundaki elektronik durakları: hangi gömülü bölümünden sonra hangi elektronik bölümü önerilir ve neden tam o sırada.
+// Electronics stops on the embedded path: which electronics unit is suggested after which embedded unit, and why right then.
+"use strict";
+const DURAK = [
+  ["Sıfırdan: Arduino ile", "Sıfırdan: ilk devre", "LED yaktın, düğme okudun. Peki LED'in yanına koyduğun o direnç ne işe yarıyor? Kod tarafına ara verip devrenin kendisine bakmanın tam zamanı.", "You lit an LED and read a button. But what is that resistor next to the LED for? A good moment to rest from code and look at the circuit itself."],
+  ["İlk projeler", "Devre şeması okumak", "Artık birkaç parçalı projeler kuruyorsun. Bundan sonra internette bulacağın her devre bir şema ile anlatılır, onu okuyabilmen gerekir.", "You now build projects with several parts. From here on, every circuit you find online is drawn as a schematic, and you need to read it."],
+  ["Temeller", "Temel devre", "Birazdan pinlere doğrudan register'larla hükmedeceksin. Önce bir pinin ne kadar akım verebildiğini ve kapasitörün ne yaptığını bil.", "Soon you will drive pins directly through registers. First learn how much current a pin can give and what a capacitor does."],
+  ["Timer ve PWM", "Güç anahtarlama", "PWM üretmeyi öğrendin. Bu pin bir motoru tek başına süremez, arada MOSFET olur. PWM'in MOSFET'i neden ısıttığını da burada görürsün.", "You learned to make PWM. That pin cannot drive a motor alone; a MOSFET goes in between. Here you also see why PWM heats it."],
+  ["Kesme ve zaman", "Bobin, röle ve motor", "Kesmelerle motorun hızını okuyabiliyorsun. Şimdi motoru kapatınca çıkan gerilimin kartı nasıl bozduğuna ve tek bir diyotun onu nasıl kurtardığına bak.", "With interrupts you can read a motor's speed. Now see how the voltage at turn-off can kill a board, and how one diode saves it."],
+  ["Protokoller 1", "Koruma ve besleme", "Kartına sensörler bağladın. Hepsi temiz bir besleme ister. Sigorta, ters bağlantı koruması ve gerilim çeviriciler burada.", "You connected sensors to your board. They all want clean power. Fuses, reverse protection and converters live here."],
+  ["C tuzakları", "Pil ve güç bütçesi", "Kodun sağlamlaştı. Sıra robotu masadan kaldırmakta: pil kaç saat dayanır, nasıl güvenle şarj edilir?", "Your code is solid now. Time to lift the robot off the desk: how long does a battery last, and how is it charged safely?"],
+  ["C++ ile gömülü", "Motor ve analog", "Kısa bir durak: motor sürücüler ve küçük sinyalleri büyütmek.", "A short stop: motor drivers, and making small signals larger."],
+  ["Protokoller 2", "Topraklama ve sinyal bozulması", "Uzun kablolu hatları öğrendin. O hatlarda sinyalin neden bozulduğu ve GND'nin nasıl çekileceği bu bölümde.", "You learned buses that run over long cables. Why signals break on them, and how to run ground, is in this unit."],
+  ["STM32 ve RTOS", "PCB dünyası", "Artık kendi kartını isteyecek kadar çok şey biliyorsun. Breadboard'dan gerçek karta geçelim.", "You now know enough to want a board of your own. Let us go from breadboard to a real PCB."]
+];
