@@ -6,7 +6,7 @@ Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygul
 
 Kurulum yok, ücretsiz, hesap açmadan da denenir. Düğmeye basınca tarayıcıda açılır: **https://efekazan1.github.io/devre-yolu/**
 
-**English:** Learn embedded systems by doing. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, works offline, and an account is optional.
+**English:** Learn embedded systems by doing, from your first Arduino LED to ATmega328P registers: 377 lessons, in Turkish and English. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, works offline, and an account is optional.
 
 [![Devre Yolu](simge/paylas.png)](https://efekazan1.github.io/devre-yolu/)
 
