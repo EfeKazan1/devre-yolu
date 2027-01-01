@@ -4,7 +4,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const WEB = !!window.DY_WEB, LS = "devreyolu1", DAY = 864e5;
 // ---------- durum / state ----------
 const dev = (() => { try { let d = localStorage.getItem(LS + "dev"); if (!d) localStorage.setItem(LS + "dev", d = Math.random().toString(36).slice(2, 8)); return d; } catch { return "mem"; } })();
-const empty = () => ({ v: 1, set: { lang: "tr", goal: 50, all: false, t: 0 }, days: {}, done: {}, open: {}, wrong: {}, exam: { t: 0, oto: 1, n: 16, w: { g: 6, el: 4, ot: 4, al: 2 }, lv: { g: 1, el: 1, ot: 0, al: 0 }, day: null, hist: {}, seen: {} }, cases: {}, kod: {}, half: {}, game: {}, gday: {} });
+const empty = () => ({ v: 1, set: { lang: "tr", goal: 50, all: false, t: 0 }, days: {}, done: {}, open: {}, wrong: {}, exam: { t: 0, oto: 1, n: 16, w: { g: 6, el: 4, ot: 4, al: 2 }, lv: { g: 1, el: 1, ot: 0, al: 0 }, day: null, hist: {}, seen: {} }, cases: {}, kod: {}, half: {}, game: {}, gday: {}, lab: {} });
 let S = empty(); try { S = { ...S, ...JSON.parse(localStorage.getItem(LS) || "{}") }; } catch {}
 let tab = "path", cur = "g", fx = "in", lit = null, kill = [], db = null, ref = null, synced = "local", lastSent = "", HS = null; // HS: hesap, yalnız web sürümünde (hesap.js) / accounts, web build only
 const t = (a, b) => S.set.lang == "en" ? b : a, tx = x => Array.isArray(x) ? t(x[0], x[1]) : x;
@@ -20,7 +20,7 @@ const merge = (a, b) => {
     for (const k in s.days || {}) { o.days[k] ??= {}; for (const d in s.days[k]) o.days[k][d] = Math.max(o.days[k][d] || 0, s.days[k][d]); }
     for (const k in s.done || {}) o.done[k] = Math.max(o.done[k] || 0, s.done[k]);
     Object.assign(o.open, s.open); for (const k in s.cases || {}) o.cases[k] = Math.max(o.cases[k] || 0, s.cases[k]);
-    Object.assign(o.kod, s.kod); Object.assign(o.half, s.half); for (const k in s.game || {}) o.game[k] = Math.max(o.game[k] || 0, s.game[k]); for (const k in s.gday || {}) if (!(o.gday[k] <= s.gday[k])) o.gday[k] = s.gday[k];
+    Object.assign(o.kod, s.kod); Object.assign(o.lab, s.lab); Object.assign(o.half, s.half); for (const k in s.game || {}) o.game[k] = Math.max(o.game[k] || 0, s.game[k]); for (const k in s.gday || {}) if (!(o.gday[k] <= s.gday[k])) o.gday[k] = s.gday[k];
     for (const k in s.wrong || {}) if (!o.wrong[k] || s.wrong[k].t > o.wrong[k].t) o.wrong[k] = s.wrong[k];
   }
   for (const k in o.half) if (o.done[k]) delete o.half[k];
@@ -102,7 +102,7 @@ function home() {
   const xp = dayXp(today()), pc = Math.min(100, Math.round(xp / S.set.goal * 100)), td = todays(), nd = due().length, cnt = { path: `${dn_(TRACKS.flatMap(seq))}/${TRACKS.reduce((a, x) => a + seq(x).length, 0)}`, dock: `${SYS.filter(x => sysSt(x)[0] > 1).length}/${SYS.length}`, ex: td && !td.end && Object.keys(td.ans).length ? `${Object.keys(td.ans).length}/${td.keys.length}` : S.exam.hist[today()] ? t("bitti", "done") : exN(), rev: nd || "", lab: "", gm: gmN() ? t(`${gmN()} çözüldü`, `${gmN()} solved`) : "" };
   app.innerHTML = `<header class="top"><div class="row"><h1>Devre Yolu</h1>${thm()}<div class="ut"><button class="pill" id="b-streak" aria-label="${t("Bugünkü şarj", "Today's charge")} ${xp}/${S.set.goal} mAh">${bat(xp / S.set.goal)}<span class="sh">${t("%" + pc, pc + "%")}</span><span class="lb">${t("Bugünkü şarj", "Today's charge")}<em>${xp}/${S.set.goal} mAh</em></span><span class="cells lb" style="--p:${pc}%"></span></button><button class="pill" data-tab="gl" ${tab == "gl" ? 'aria-current="page"' : ""} aria-label="${t("Sözlük", "Glossary")}">${N_("gl")}<span class="lb">${t("Sözlük", "Glossary")}</span></button>${HS ? HS.pil() : ""}<button class="pill" id="b-set" ${tab == "set" ? 'aria-current="page"' : ""} aria-label="${t("Ayarlar", "Settings")}">${N_("set")}<span class="lb">${t("Ayarlar", "Settings")}</span></button><button class="pill lg" id="b-lang" aria-label="${t("Dili değiştir", "Change language")}">${["tr", "en"].map(x => `<span class="${S.set.lang == x ? "on" : ""}">${x.toUpperCase()}</span>`).join("")}</button></div></div></header>${tab == "path" ? `<div class="tracks" role="tablist">${TRACKS.map(x => `<button role="tab" data-t="${x.id}" class="${x.tag}" aria-selected="${x.id == cur}"><b>${tx(x.n)}</b><span>${dn_(seq(x))}/${seq(x).length}</span></button>`).join("")}</div>` : ""}<main></main>
 <nav>${[["path", "Devre", "Circuit"], ["gm", "Bulmaca", "Puzzles"], ["dock", "Tersane", "Dock"], ["ex", "Sınav", "Exam"], ["rev", "Tekrar", "Review"], ["lab", "Lab", "Lab"]].map(([i, a, b]) => `<button data-tab="${i}" ${tab == i || tab == "iv" && i == "ex" || tab == "kod" && i == "lab" ? 'aria-current="page"' : ""}>${N_(i)}<span>${t(a, b)}</span><em class="${i == "rev" && nd ? "al" : ""}">${cnt[i]}</em></button>`).join("")}</nav>`;
-  $$("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; fx = "in"; home(); scrollTo(0, 0); });
+  $$("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; lx = null; fx = "in"; home(); scrollTo(0, 0); });
   $$("[data-t]").forEach(b => b.onclick = () => { fx = TRACKS.findIndex(x => x.id == b.dataset.t) > TRACKS.findIndex(x => x.id == cur) ? "nx" : "pv"; cur = b.dataset.t; home(); scrollTo(0, 0); });
   $$("[data-th]", $(".thm")).forEach(b => b.onclick = () => setTh(b.dataset.th));
   $("#b-lang").onclick = () => { setOpt("lang", S.set.lang == "tr" ? "en" : "tr"); home(); };
@@ -338,11 +338,48 @@ function board(h) {
   $$("[data-br]", h).forEach(b => b.onclick = () => { brd = b.dataset.br; board(h); $(`[data-br="${brd}"]`, h).focus(); });
   $("#b-find", h).onclick = () => run({ title: t("Parçaları bul", "Find the parts"), xp: 2, steps: shuf(ids).slice(0, 8).map(i => ({ k: "hot", board: brd, part: i, q: [`Bul: **${B.parts[i][0][0]}**`, `Find: **${B.parts[i][0][1]}**`], ex: B.parts[i][2] })), end: r => [t("Kart turu bitti", "Board tour finished"), t(`${r.n} parçadan ${r.right} ilk denemede bulundu.`, `${r.right} of ${r.n} parts found first time.`)] });
 }
+// Lab: her simülasyon bir deney. Önce anlatılır, sonra adım adım denenir, her adımda ne olduğu söylenir (metinler: m-lab.js, m-lab2.js)
+// Lab: every simulation is an experiment. It is explained first, then tried step by step, and each step says what happened
+let lx = null; // açık deney / the open experiment: { id, ph: "oku" | "bak" | "yap" | "gor" | "son", i }
+const labL = id => TRACKS.flatMap(x => x.all).find(l => l.id == LABX[id].ls);
+const labNext = not => { const a = LABG.flatMap(g => g.x).filter(i => !S.lab[i] && i != not); return a.find(i => S.done[LABX[i].ls]) || a.find(i => S.half[LABX[i].ls]) || a[0]; };
 function vLab(m) {
-  m.innerHTML = `<div class="wrap"><h2>${t("Laboratuvar", "Laboratory")}</h2><button class="tile kt" id="b-kod"><b>${t("Kod görevleri", "Coding tasks")}</b><span>${t(`VS Code'da yaz, denetçi kontrol etsin. ${KOD.filter(k => S.kod[k.id]).length}/${KOD.length} bitti.`, `Write in VS Code and have it checked. ${KOD.filter(k => S.kod[k.id]).length}/${KOD.length} done.`)}</span>${I_("go")}</button><h3 style="margin-top:14px">${t("Gerçek kartlar", "Real boards")}</h3><div id="bd-host"></div><h3>${t("Simülasyonlar", "Simulations")}</h3><p>${t("Derslerdeki bütün simülasyonlar. Kaydırıcıyı oynat, bozulana kadar zorla.", "Every simulation from the lessons. Move the sliders and push until it breaks.")}</p><div id="sim-host"></div><div class="list">${SIMORDER.map(i => `<button class="item" data-s="${i}"><div><b>${esc(tx(SIMS[i].n))}</b></div>${I_("go")}</button>`).join("")}</div></div>`;
+  if (lx) return vDeney(m);
+  const all = LABG.flatMap(g => g.x), dn = all.filter(i => S.lab[i]).length, nx = labNext(), kd = KOD.filter(k => S.kod[k.id]).length;
+  m.innerHTML = `<div class="wrap lbl"><h2>${t("Laboratuvar", "Laboratory")}</h2><p>${t("Her deney bir soruyla başlar. Önce kısaca anlatılır, sonra adım adım denersin ve her adımda ne olduğunu okursun.", "Every experiment starts with a question. First a short explanation, then you try it step by step and read what happened.")}</p>
+${nx ? `<button class="lbn" data-x="${nx}"><small>${dn ? t("Sıradaki deney", "Next experiment") : t("Buradan başla", "Start here")}</small><b>${esc(tx(LABX[nx].q))}</b><span>${t(`${LABX[nx].s.length} adım`, `${LABX[nx].s.length} steps`)}${I_("go")}</span></button>` : ""}
+<h3>${t("Bütün deneyler", "All experiments")} <em>${dn}/${all.length}</em></h3>${LABG.map(g => `<details class="lbg" ${g.x.includes(nx) ? "open" : ""}><summary><b>${esc(tx(g.n))}</b><em>${g.x.filter(i => S.lab[i]).length}/${g.x.length}</em></summary><div class="list">${g.x.map(i => { const l = labL(i); return `<button class="item" data-x="${i}"><i class="lamp ${S.lab[i] ? "on" : ""}"></i><div><b>${esc(tx(LABX[i].q))}</b><span class="dim">${S.lab[i] ? t("Bitti. Ders: ", "Done. Lesson: ") : avail(l) ? t("Ders: ", "Lesson: ") : t("Dersi ileride: ", "Lesson ahead: ")}${esc(tx(l.title))}</span></div>${I_("go")}</button>`; }).join("")}</div></details>`).join("")}
+<h3>${t("Gerçek kartlar", "Real boards")}</h3><p>${t("Kartın fotoğrafında bir parçaya dokun, ne işe yaradığını oku.", "Tap a part on the photo and read what it does.")}</p><div id="bd-host"></div>
+<h3>${t("Bilgisayarda kod yazmak", "Writing code on a computer")}</h3><button class="tile kt" id="b-kod"><b>${t("Kod görevleri", "Coding tasks")}</b><span>${t(`VS Code'da yaz, denetçi kontrol etsin. ${kd}/${KOD.length} bitti.`, `Write in VS Code and have it checked. ${kd}/${KOD.length} done.`)}</span>${I_("go")}</button></div>`;
   $("#b-kod").onclick = () => { tab = "kod"; home(); scrollTo(0, 0); };
-  board($("#bd-host")); let stop; const show = i => { stop?.(); stop = mountSim($("#sim-host"), i, S.set.lang); }; show("uart"); kill.push(() => stop?.());
-  $$("[data-s]", m).forEach(b => b.onclick = () => { show(b.dataset.s); $("#sim-host").scrollIntoView({ block: "center" }); });
+  board($("#bd-host"));
+  $$("[data-x]", m).forEach(b => b.onclick = () => deney(b.dataset.x));
+}
+const deney = id => { lx = id ? { id, ph: "oku", i: 0 } : null; tab = "lab"; home(); scrollTo(0, 0); };
+function vDeney(m) {
+  const X = LABX[lx.id], g = LABG.find(g => g.x.includes(lx.id)), l = labL(lx.id), n = X.s.length, par = a => tx(a).split("\n").map(p => `<p>${md(p)}</p>`).join("");
+  const top = `<button class="lbb">${I_("go")}${t("Bütün deneyler", "All experiments")}</button><h2>${esc(tx(X.q))}</h2>`;
+  const back = () => { const b = $(".lbb", m); b.onclick = () => deney(null); };
+  if (lx.ph == "oku") {
+    m.innerHTML = `<div class="wrap lbx">${top}<div class="lba">${par(X.a)}</div><button class="btn" id="lx-g">${t("Denemeye geç", "Go and try it")}</button></div>`;
+    back(); $("#lx-g").onclick = () => { lx.ph = "bak"; vDeney(m); scrollTo(0, 0); }; return;
+  }
+  m.innerHTML = `<div class="wrap lbx dn">${top}<div class="lbd"><div class="lbc" id="lx-c" aria-live="polite"></div><div><div id="sim-host"></div><details class="cr"><summary>${t("Anlatımı yeniden oku", "Read the explanation again")}</summary><div class="lba">${par(X.a)}</div></details></div></div></div>`;
+  back(); const h = $("#sim-host"), w = $(".lbx", m), stop = mountSim(h, lx.id, S.set.lang); kill.push(() => stop?.());
+  let cnt = {}, t0 = 0, okT = 0, down = false; h.say2 = (k, v) => cnt[k] = (cnt[k] || 0) + v;
+  const say = e => { const b = e.target.closest("button"), k = b ? b.dataset.act || b.dataset.a : e.target.tagName == "CANVAS" ? "tap" : 0; if (k) h.say2(k, 1); };
+  const pd = () => down = true, pu = () => down = false; h.addEventListener("click", say, true); h.addEventListener("pointerdown", pd); addEventListener("pointerup", pu); addEventListener("pointercancel", pu); kill.push(() => { removeEventListener("pointerup", pu); removeEventListener("pointercancel", pu); });
+  const ada = (cl, hd, bd, bt) => { const c = $("#lx-c"); c.className = "lbc " + cl; c.innerHTML = `<div class="lbt"><b>${hd}</b><i>${X.s.map((_, k) => `<u class="${k < lx.i || lx.ph == "son" || k == lx.i && lx.ph == "gor" ? "on" : ""}"></u>`).join("")}</i></div>${bd}${bt ? `<div class="lbu">${bt}</div>` : ""}`; };
+  const git = ph => { lx.ph = ph; kart(); const r = $("#lx-c").getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .5) $("#lx-c").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+  const kart = () => {
+    const s = X.s[lx.i]; w.classList.toggle("son", lx.ph == "son");
+    if (lx.ph == "bak") { ada("", t("Önce ekrana bak", "First look at the screen"), `<dl>${X.e.map(e => `<div><dt>${esc(t(e[0], e[2]))}</dt><dd>${md(t(e[1], e[3]))}</dd></div>`).join("")}</dl>`, `<button class="btn" id="lx-n">${t("Tamam, deneyelim", "Right, let us try")}</button>`); $("#lx-n").onclick = () => git("yap"); }
+    else if (lx.ph == "yap") { cnt = {}; t0 = performance.now(); okT = 0; ada("yap", t(`Adım ${lx.i + 1}/${n}`, `Step ${lx.i + 1}/${n}`), `<p class="q">${md(t(s[0], s[1]))}</p>`, !s[4].go ? `<span class="dim">${t("İzle, birazdan anlatacağım.", "Watch; the explanation comes in a moment.")}</span>` : `<button class="lnk" id="lx-y">${t("Benim yerime yap", "Do it for me")}</button>`); const y = $("#lx-y"); if (y) y.onclick = () => s[4].go(h); }
+    else if (lx.ph == "gor") { ada("gor", t("Ne oldu?", "What happened?"), `<p>${md(t(s[2], s[3]))}</p>`, `<button class="btn" id="lx-n">${lx.i + 1 < n ? t("Sonraki adım", "Next step") : t("Bitir", "Finish")}</button>`); $("#lx-n").onclick = () => { if (++lx.i < n) return git("yap"); if (!S.lab[lx.id]) { S.lab[lx.id] = 1; earn(5); save(); toast(t("Deney bitti, +5 mAh.", "Experiment done, +5 mAh.")); } git("son"); }; }
+    else { lx.i = n; const nx = g.x.find(i => !S.lab[i]) || labNext(lx.id); ada("son", t("Aklında kalsın", "Keep this"), `<p class="q">${md(tx(X.k))}</p><p class="dim">${t("Simülasyon açık, istediğin gibi oynayabilirsin.", "The simulation stays open, play as you like.")}${avail(l) ? "" : " " + t(`Bu konunun dersi yolunda ileride: ${esc(tx(l.title))}.`, `The lesson on this lies ahead on your path: ${esc(tx(l.title))}.`)}</p>`, `${nx ? `<button class="btn" id="lx-s">${t("Sıradaki deney", "Next experiment")}</button>` : ""}${avail(l) ? `<button class="btn alt" id="lx-l">${t("Dersine git", "Open the lesson")}</button>` : ""}`); if (nx) $("#lx-s").onclick = () => deney(nx); const d = $("#lx-l"); if (d) d.onclick = () => { cur = l.t.id; lesson(l); }; }
+  };
+  const iv = setInterval(() => { if (lx?.ph != "yap" || down || document.hidden) return; const c = X.s[lx.i][4], nw = performance.now(); if (!c.ok(h.sim, cnt, h, (nw - t0) / 1e3)) return okT = 0; okT ||= nw; if (nw - okT >= (c.w || .5) * 1e3) git("gor"); }, 150); kill.push(() => clearInterval(iv));
+  kart();
 }
 // VS Code'da yazılan görevler: denetçi doğruysa kısa bir kod verir, burada girilir / tasks written in VS Code; the checker gives a short code to enter here
 function vKod(m) {
@@ -568,7 +605,7 @@ function run(o) {
   const fin = () => { if (closed) return; stop?.(); stop = null; clearInterval(clock); i = q.length; bar(q.length); const [h, p, n, again, lab2, main] = o.end(res); save(); foot.className = "pfoot"; fb.hidden = true; pin.innerHTML = `<div class="fin">${TRACE}${pic(`img/${HERO[o.l?.t.id || cur]}.webp`)}${Array.from({ length: 12 }, (_, j) => `<i style="--a:${j * 30}deg;--d:${j % 3 * .08}s"></i>`).join("")}</div><div class="brief"><h2>${esc(h)}</h2><p style="white-space:pre-line">${esc(p)}</p></div><div class="stats"><div><b>${o.score ? o.score() : res.right + "/" + res.n}</b>${t("ilk denemede", "first try")}</div><div><b>${dayXp(today())}</b>${t("mAh bugün", "mAh today")}</div><div><b>${streak()}</b>${t("gün kesintisiz", "days running")}</div></div>${n || again || main ? `<button class="btn alt" id="p-n">${main ? t("Sonra devam ederim", "Continue later") : n ? t("Sıradaki dersi aç", "Open next lesson") : lab2 || t("Yenisini üret", "Another round")}</button>` : ""}`; if ($("#p-n", pin)) $("#p-n", pin).onclick = () => { close(); if (!main) n ? lesson(n) : again(); }; ok.disabled = false; ok.textContent = main ? main[0] : t("Bitir", "Done"); ok.onclick = () => { close(); main?.[1](); }; };
   show();
 }
-window.__app = { hs: () => HS, tur: round2, half1, pastOf, GAMES, S0: empty, wireSols, netsOf, bench, CASES, SYS, POOL, buildExam, startExam, topicOf, run, lesson, ALL, S: () => S, home, merge, empty, pack, unpack }; // test girişi / test hook
+window.__app = { deney, lx: () => lx, hs: () => HS, tur: round2, half1, pastOf, GAMES, S0: empty, wireSols, netsOf, bench, CASES, SYS, POOL, buildExam, startExam, topicOf, run, lesson, ALL, S: () => S, home, merge, empty, pack, unpack }; // test girişi / test hook
 addEventListener("storage", e => { if (e.key != LS || !e.newValue) return; try { const m = merge(S, JSON.parse(e.newValue)); if (JSON.stringify(m) != JSON.stringify(S)) { S = m; if (!$(".play")) home(); } } catch {} }); // öbür sekmede yapılanlar / progress made in another tab
 HS = window.DY_HESAP?.({ t, esc, $, $$, I_, toast, TRACE, merge, pack, unpack, empty, home, get: () => S, mesgul: () => !!$(".play"), dil: () => { setOpt("lang", S.set.lang == "tr" ? "en" : "tr"); home(); },
   put: x => { S = x; try { localStorage.setItem(LS, JSON.stringify(S)); } catch {} if (!$(".play") && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) home(); } }) || null;

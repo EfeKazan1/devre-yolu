@@ -17,7 +17,7 @@ function mountSim(host, id, lang) {
   cv.setAttribute("role", "img"); cv.setAttribute("aria-label", d.n[li]);
   ctl.className = "ctl"; say.className = "say"; host.append(cv, ctl, say);
   for (const q of d.ctl || []) {
-    if (q.act) { const b = document.createElement("button"); b.className = "btn sm"; b.textContent = q.n[li]; b.onclick = () => { d[q.k](s); paint(0); }; ctl.append(b); continue; }
+    if (q.act) { const b = document.createElement("button"); b.className = "btn sm"; b.dataset.act = q.k; b.textContent = q.n[li]; b.onclick = () => { d[q.k](s); paint(0); }; ctl.append(b); continue; }
     s.p[q.k] = q.val;
     const l = document.createElement("label"), i = inp[q.k] = document.createElement("input"), t = document.createElement("span");
     const f = () => t.textContent = vir(q.n[li] + (q.tog ? "" : ": " + s.p[q.k] + (li && UEN[q.u] || q.u)));
