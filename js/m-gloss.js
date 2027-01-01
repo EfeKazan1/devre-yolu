@@ -61,5 +61,19 @@ GLOSS.sort((a, b) => a[0].localeCompare(b[0], "tr"));
 const add = (w, s) => s.split(" ").forEach(i => (MUST[i] = w));
 add("m", "g-ikiis g-ptr g-ptrf g-struct el-kapgor ot-secim ot-slam0 ot-dongu2 ot-nav0 al-dm1 al-dm3 al-rt1 al-rt3 al-rt5");
 add("t", "g-gun3 g-eger g-for el-watt el-sure el-dcdc el-rolesec el-drc ot-ros0 ot-govde ot-urdf ot-harkal ot-kapi2 ot-takil al-dm2 al-rt4");
+add("m", "g-bayt g-yak g-sondur g-sorbit g-ddrb g-portb g-pinb g-say1 g-say3 g-uart1");
+add("t", "g-kaydir g-kapilar g-regled g-pullup g-ds1 g-ds2 g-zil1 g-adc1");
 add("y", "g-gun2 g-gun4 el-ledr el-sigorta el-sarj el-bmsic");
 }
+// Register yolunun kelimeleri. / Words of the register path.
+GLOSS.push(...`DDRB|Port B'nin yön register'ı. Her bit bir pin: 1 çıkış, 0 giriş.|The direction register of port B. One bit per pin: 1 output, 0 input.|DDRB
+PORTB|Port B'nin çıkış register'ı. Pin çıkışsa 1 ya da 0 verir, girişse 1 yazmak içerideki pull-up'ı açar.|The output register of port B. For an output pin it drives 1 or 0; for an input, writing 1 turns on the internal pull-up.|PORTB
+PINB|Port B'nin okuma register'ı. Pinlerde o an 1 mi 0 mı olduğunu gösterir.|The reading register of port B. It shows whether each pin is 1 or 0 right now.|PINB
+Maske|Bir baytın yalnız ilgilendiğin bitlerini seçen sayı. (1 << 3) yalnız 3. bite dokunur.|A number that picks only the bits you care about. (1 << 3) touches only bit 3.|Mask|1
+TCNT0|Timer 0'ın sayacı. Donanım sayar, sen okursun.|Timer 0's counter. The hardware counts, you read it.|TCNT0
+OCR0A|Timer 0'ın karşılaştırma değeri. Sayaç buraya gelince bir olay olur.|Timer 0's compare value. When the counter gets here something happens.|OCR0A
+CTC|Sayacın hedef değere gelince kendini sıfırladığı timer modu. Eşit aralıklı iş için.|A timer mode where the counter resets itself at the target value. For evenly spaced jobs.|CTC
+UBRR0|Seri portun hızını belirleyen register.|The register that sets the serial port's speed.|UBRR0
+UDR0|Seri portun veri kutusu. Yazarsan gönderir, okursan gelen baytı verir.|The serial port's data box. Write to send, read to get the received byte.|UDR0
+ADMUX|ADC'nin hangi pini, hangi referansla okuyacağını seçen register.|The register that picks which pin the ADC reads and against which reference.|ADMUX
+Bayrak biti|Donanımın “oldu” demek için 1 yaptığı bit. Program ona bakar.|A bit the hardware sets to 1 to say “it happened”. The program watches it.|Flag bit|1`.split("\n").map(l => l.split("|")));
