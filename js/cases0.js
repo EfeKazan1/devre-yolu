@@ -1,0 +1,101 @@
+// Arıza masasının kolay vakaları: hiç ders bitirmemiş biri de çözebilir. Zor vakaların ön koşul dersleri de burada.
+// Easy fault-bench cases anyone can solve, and the lesson each hard case builds on.
+"use strict";
+CASES.forEach(c => c.lv = 1);
+CASES.unshift(
+  { id: "k-led", lv: 0, t: "g", img: "u-ilkgun", m: 8, n: ["LED hiç yanmıyor", "The LED never lights"],
+    s: ["İlk devreni kurdun: pin, direnç, LED, GND. Program hatasız yüklendi. LED yine de yanmıyor.", "You built your first circuit: pin, resistor, LED, GND. The program uploaded without errors. The LED still does nothing."],
+    tests: [
+      [["Kartın üstündeki minik L lambasına bak", "Look at the tiny L lamp on the board"], 1, ["Yanıp sönüyor. Program çalışıyor.", "It blinks. The program is running."]],
+      [["LED'in hangi bacağı nerede, bak", "Check which LED leg goes where"], 1, ["Uzun bacak GND tarafında.", "The long leg is on the GND side."]],
+      [["Direnci yenisiyle değiştir", "Replace the resistor"], 3, ["Değişen bir şey yok.", "Nothing changes."]],
+      [["Programı yeniden yükle", "Upload the program again"], 2, ["Hatasız yüklendi, LED yine sönük.", "No errors, and the LED is still dark."]],
+      [["USB kablosunu değiştir", "Swap the USB cable"], 2, ["Değişen bir şey yok.", "Nothing changes."]]],
+    best: [0, 1], c: [["LED ters takılmış", "The LED is in backwards"], ["Program çalışmıyor", "The program is not running"], ["Direnç bozuk", "A bad resistor"], ["USB kablosu bozuk", "A bad USB cable"]],
+    x: ["L lambası yanıp sönüyorsa kart ve program sağlam, sorun senin kurduğun devrede. LED tek yönlü bir kapıdır: uzun bacak artı tarafa bakar. Ters takılan LED bozulmaz, yalnız yanmaz. Çevir, yansın.", "If the L lamp blinks, the board and program are fine and the trouble is in your circuit. An LED is a one-way door: its long leg faces plus. A backwards LED is not damaged, it just stays dark. Turn it round."] },
+  { id: "k-yana", lv: 0, t: "ot", img: "ot0", m: 9, n: ["Düz git diyorum, sağa kaçıyor", "Told to go straight, it veers right"],
+    s: ["İki tekerlekli robotunda iki motora da aynı hızı veriyorsun. Her seferinde sağa kıvrılıyor.", "You give both motors of your two-wheeled robot the same speed. It curves right every time."],
+    tests: [
+      [["Robotu havaya kaldırıp iki tekerleğe bak", "Lift the robot and watch both wheels"], 1, ["Sağdaki gözle görülür biçimde yavaş dönüyor.", "The right one is visibly slower."]],
+      [["Sağ tekerleğin miline yakından bak", "Look closely at the right wheel's shaft"], 2, ["Mile saç ve ip dolanmış.", "Hair and string are wrapped around it."]],
+      [["Programı yeniden yükle", "Upload the program again"], 2, ["Yine sağa kaçıyor.", "It still veers right."]],
+      [["Yeni pil tak", "Fit a fresh battery"], 3, ["İkisi de hızlandı, yine sağa kaçıyor.", "Both wheels are faster, and it still veers right."]],
+      [["İki motorun kablolarını birbiriyle değiştir", "Swap the two motors' cables"], 3, ["Yavaş olan yine sağdaki tekerlek.", "The slow one is still the right wheel."]]],
+    best: [0, 1], c: [["Sağ tekerleğin miline ip dolanmış, o taraf yavaş dönüyor", "String on the right shaft slows that side"], ["Programda sağ ve sol karışmış", "Left and right are mixed up in the program"], ["Pil zayıf", "A weak battery"], ["Motor sürücü kartı bozuk", "A faulty motor driver"]],
+    x: ["Yavaş kalan taraf geride kalır, robot o yana kıvrılır. Kabloları değiştirince yavaşlık aynı tekerlekte kaldıysa suç elektronikte değil, o tekerlektedir. Zaten iki motor hiçbir zaman tıpatıp aynı dönmez; robotlar tekerlek dönüşünü sayan bir sensörle bu farkı kapatır.", "The slower side falls behind and the robot curves that way. If swapping cables leaves the same wheel slow, the electronics are innocent. No two motors turn exactly alike anyway; robots count wheel turns with a sensor to even it out."] },
+  { id: "k-usb", lv: 0, t: "g", img: "g0", m: 10, n: ["Bilgisayar kartı görmüyor", "The computer cannot see the board"],
+    s: ["Kartı USB ile taktın, üstündeki ışık yandı. Ama programda kart listesi boş, hiçbir şey yükleyemiyorsun.", "You plugged the board in and its light came on. But the software lists no board and you cannot upload anything."],
+    tests: [
+      [["Aynı kabloyla telefondan bilgisayara fotoğraf aktarmayı dene", "Try copying a photo from your phone with the same cable"], 2, ["Telefon şarj oluyor, ama bilgisayar onu görmüyor.", "The phone charges, but the computer does not see it."]],
+      [["Kartı başka bir USB girişine tak", "Use another USB socket"], 1, ["Işık yandı, liste yine boş.", "The light is on and the list is still empty."]],
+      [["Programı silip yeniden kur", "Reinstall the software"], 8, ["Liste yine boş.", "The list is still empty."]],
+      [["Başka bir kart tak", "Try another board"], 3, ["O da görünmüyor.", "That one does not show up either."]]],
+    best: [0], c: [["Kablo yalnız şarj kablosu, içinde veri teli yok", "The cable only charges; it has no data wires"], ["Kart yanmış", "The board is dead"], ["Bilgisayarın USB girişi bozuk", "A broken USB socket"], ["Yüklenen program hatalı", "A bug in the uploaded program"]],
+    x: ["Bazı ucuz kablolarda yalnız elektrik telleri bulunur: ışık yanar, veri geçmez. Karttan şüphelenmeden önce kabloyu dene. En ucuz ve en sık suçlu odur.", "Some cheap cables carry only power: the light comes on, but no data passes. Suspect the cable before the board. It is the cheapest and most common culprit."] },
+  { id: "k-dongu", lv: 0, t: "al", img: "al0", m: 8, n: ["Asansör dördüncü katı unutuyor", "The lift forgets the fourth floor"],
+    s: ["Oyuncak asansör 1, 2, 3 ve 4. katlarda durmalı. Program: “kat 1'den başla, **kat 4'ten küçük olduğu sürece** dur ve bir kat çık.” Dördüncü katta hiç durmuyor.", "A toy lift should stop at floors 1, 2, 3 and 4. The program says: “start at 1 and, **while the floor is less than 4**, stop and go up one.” It never stops at the fourth."],
+    tests: [
+      [["Durduğu katları sırayla yaz", "Write down the floors where it stops"], 1, ["1, 2, 3.", "1, 2, 3."]],
+      [["Programı elle izle: kat 4 olunca ne olur?", "Trace the program by hand: what happens at floor 4?"], 1, ["“4, 4'ten küçük mü?” Değil. Program orada bitiyor.", "“Is 4 less than 4?” No. The program ends there."]],
+      [["Dördüncü katın düğmesini elle dene", "Test the fourth floor's switch by hand"], 3, ["Çalışıyor.", "It works."]],
+      [["Motoru değiştir", "Replace the motor"], 5, ["Aynı şey oluyor.", "Same behaviour."]]],
+    best: [0, 1], c: [["“4'ten küçük” koşulu 4'ü dışarıda bırakıyor", "“Less than 4” leaves 4 out"], ["Dördüncü katın düğmesi bozuk", "The fourth floor's switch is broken"], ["Motor dördüncü kata çıkamıyor", "The motor cannot reach the fourth floor"], ["Program birinci kattan başlamamalı", "The program should not start at floor 1"]],
+    x: ["“4'ten küçük” dersen 4 sayılmaz. “4'e eşit ya da küçük” yazınca düzelir. Buna bir eksik hatası denir; programcıların en sık yaptığı hatalardan biridir. Uçtaki değeri elle denemek onu hemen yakalar.", "“Less than 4” does not include 4. “Less than or equal to 4” fixes it. This is an off-by-one error, among the most common bugs there are. Trying the last value by hand catches it at once."] },
+  { id: "k-reset", lv: 0, t: "el", img: "el0", m: 11, n: ["Motor dönünce kart baştan başlıyor", "The board restarts when the motor spins"],
+    s: ["Küçük bir motoru kartın 5V pininden besliyorsun. Motor her kalktığında program en başa dönüyor.", "You power a small motor from the board's 5V pin. Each time the motor starts, the program goes back to the beginning."],
+    tests: [
+      [["Motoru sök, programı öyle çalıştır", "Unplug the motor and run the program"], 1, ["Program hiç baştan başlamıyor.", "The program never restarts."]],
+      [["Motora kendi pilini bağla, GND'leri birleştir", "Give the motor its own battery and join the GNDs"], 4, ["Motor dönüyor, kart da sorunsuz çalışıyor.", "The motor spins and the board runs fine."]],
+      [["Programı satır satır oku", "Read the program line by line"], 4, ["Başa döndüren bir satır yok.", "No line sends it back to the start."]],
+      [["Kartı yenisiyle değiştir", "Swap the board"], 4, ["Yeni kart da aynı şekilde baştan başlıyor.", "The new board restarts the same way."]],
+      [["Motoru elinle çevir", "Turn the motor by hand"], 1, ["Rahat dönüyor.", "It turns freely."]]],
+    best: [0, 1], c: [["Motor kalkarken çok akım çekiyor, kartın elektriği bir an çöküyor", "The motor draws a surge and the board's supply dips"], ["Programda hata var", "A bug in the program"], ["Kart bozuk", "A faulty board"], ["Motor sıkışmış", "The motor is jammed"]],
+    x: ["Motor kalkarken dönerken olduğundan kat kat fazla akım çeker. Kartın 5V pini bunu veremez, gerilim bir an düşer ve kart yeniden başlar. Motorun kendi pili olur; kartla yalnız GND'leri ortaktır.", "A motor draws several times its running current at the moment it starts. The board's 5V pin cannot supply that, the voltage dips and the board restarts. Give the motor its own battery and share only GND."] },
+  { id: "k-supurge", lv: 0, t: "ot", img: "ot1", m: 10, n: ["Süpürge robotu cam kapıya vuruyor", "The robot vacuum hits the glass door"],
+    s: ["Süpürge robotunun üstünde çevresine ışık yollayıp uzaklık ölçen bir sensör (lidar) var. Evde hiçbir şeye çarpmıyor. Yalnız balkonun cam kapısına her gün vuruyor.", "The robot vacuum has a sensor on top that sends out light to measure distances (a lidar). It hits nothing in the house except the glass balcony door, every day."],
+    tests: [
+      [["Camın önüne karton koy", "Put cardboard in front of the glass"], 2, ["Kartonun önünde durdu.", "It stopped in front of the cardboard."]],
+      [["Robotun çizdiği haritaya bak", "Look at the map it drew"], 2, ["Cam kapının yerinde duvar yok, açıklık görünüyor.", "Where the glass door is, the map shows an opening."]],
+      [["Tekerleklerini temizle", "Clean its wheels"], 4, ["Yine vurdu.", "It hit the door again."]],
+      [["Sensörün üstünü sil", "Wipe the sensor"], 2, ["Yine vurdu.", "It hit the door again."]]],
+    best: [1, 0], c: [["Işık camdan geçip gidiyor, robot orayı boş sanıyor", "The light goes through the glass, so the robot thinks it is open"], ["Sensör bozuk", "A broken sensor"], ["Tekerlekleri kayıyor", "Its wheels slip"], ["Motoru zor duruyor", "Its motor is slow to stop"]],
+    x: ["Lidar ışık yollar ve geri dönmesini bekler. Camda ışığın çoğu geçer, geri dönmez; robot da orayı boş sanır. Gerçek robotlara bu yüzden çarpma tamponu ya da ses dalgasıyla ölçen ikinci bir sensör eklenir.", "A lidar sends light and waits for it to come back. Most of it passes through glass and never returns, so the robot sees open space. That is why real robots also carry a bumper or a second sensor that uses sound."] },
+  { id: "k-buton", lv: 0, t: "g", img: "g1", m: 10, n: ["Bir basıyorum, üç sayıyor", "One press, three counts"],
+    s: ["Butona her basışta sayaç bir artsın istiyorsun. Bazen bir, bazen üç artıyor.", "Each press of a button should add one. Sometimes it adds one, sometimes three."],
+    tests: [
+      [["Butona hiç basmadan bir dakika izle", "Watch for a minute without pressing"], 1, ["Sayaç hiç değişmiyor.", "The count never changes."]],
+      [["Programda her sayıştan sonra çok kısa bekle", "Wait a tiny moment in the program after each count"], 3, ["Artık her basışta tam bir artıyor.", "Now every press adds exactly one."]],
+      [["Butonu yenisiyle değiştir", "Replace the button"], 4, ["Aynı şey oluyor.", "Same behaviour."]],
+      [["Ekranı değiştir", "Replace the display"], 5, ["Aynı şey oluyor.", "Same behaviour."]]],
+    best: [0, 1], c: [["Butonun metali basarken birkaç kez zıplıyor", "The button's metal bounces a few times"], ["Kablo gevşek, kendiliğinden temas ediyor", "A loose wire makes contact by itself"], ["Ekran yanlış gösteriyor", "The display is wrong"], ["Buton bozuk", "The button is broken"]],
+    x: ["Butonun içinde iki metal birbirine vurur ve saniyenin binde birkaçı boyunca zıplar. Kart o kadar hızlıdır ki her zıplayışı ayrı basış sanar. Her buton böyledir, değiştirmek işe yaramaz. Çare kısa bir beklemedir.", "Inside a button two pieces of metal collide and bounce for a few thousandths of a second. The board is fast enough to count every bounce. All buttons do this, so replacing it does not help. A short wait does."] },
+  { id: "k-pil", lv: 0, t: "el", img: "el4", m: 9, n: ["Kumanda bir haftada pil bitiriyor", "The remote eats a battery a week"],
+    s: ["Yaptığın kumanda yalnız düğmeye basınca çalışmalı. Günde birkaç kez basıyorsun, yine de pil bir haftada bitiyor.", "Your home-made remote should only work when a button is pressed. You press it a few times a day, yet the battery lasts a week."],
+    tests: [
+      [["Kumandaya hiç dokunmadan çektiği akımı ölç", "Measure its current while nobody touches it"], 2, ["Boşta dururken bile akım çekiyor.", "It draws current even when idle."]],
+      [["Kumandanın üstüne bak", "Look at the remote"], 1, ["Küçük güç ışığı hep yanıyor.", "Its little power light is always on."]],
+      [["Başka marka pil tak", "Try another brand of battery"], 5, ["O da bir haftada bitti.", "That one lasted a week too."]],
+      [["Düğmeyi söküp dene", "Take out the button and test it"], 4, ["Bırakınca açılıyor, sağlam.", "It releases properly. It is fine."]]],
+    best: [0, 1], c: [["Hiç sönmeyen güç ışığı pili bitiriyor", "The power light that never goes off drains it"], ["Piller kalitesiz", "Poor batteries"], ["Düğme takılı kalıyor", "The button sticks"], ["Kumanda çok kullanılıyor", "The remote is used too much"]],
+    x: ["Düğme günde birkaç saniye basılı, ışık ise 24 saat yanıyor. Pilli aletlerde pili bitiren çoğu zaman iş değil beklemedir. Işığı sök ya da yalnız düğmeye basılınca yansın.", "The button is pressed for seconds a day; the light is on for 24 hours. In battery devices the waiting usually drains more than the work. Remove the light, or let it come on only with the button."] },
+  { id: "k-kural", lv: 0, t: "al", img: "al1", m: 8, n: ["Sulama yağmurda da çalışıyor", "The sprinkler runs in the rain"],
+    s: ["Kural şöyle yazılmış: “Toprak kuruysa **veya** yağmur yağmıyorsa sula.” Bahçeyi su bastı.", "The rule reads: “Water if the soil is dry **or** it is not raining.” The garden is flooded."],
+    tests: [
+      [["Toprak ıslak, yağmur yok: ne yapıyor?", "Wet soil, no rain: what does it do?"], 1, ["Suluyor. Oysa toprak zaten ıslak.", "It waters, though the soil is already wet."]],
+      [["Toprak kuru, yağmur var: ne yapıyor?", "Dry soil, rain: what does it do?"], 1, ["Suluyor. Oysa yağmur yağıyor.", "It waters, though it is raining."]],
+      [["Nem sensörünü bir bardak suda dene", "Test the moisture sensor in a glass of water"], 3, ["Doğru: “ıslak” diyor.", "Correct: it says “wet”."]],
+      [["Vanayı elle aç kapa", "Open and close the valve by hand"], 3, ["Sorunsuz açılıp kapanıyor.", "It opens and closes fine."]]],
+    best: [0, 1], c: [["Kuralda “veya” yerine “ve” olmalı", "The rule needs “and”, not “or”"], ["Nem sensörü bozuk", "The moisture sensor is broken"], ["Vana kapanmıyor", "The valve does not close"], ["Yağmur sensörü bozuk", "The rain sensor is broken"]],
+    x: ["“Veya” ile iki şarttan biri yeter: toprak ıslakken bile yağmur yoksa sular. İstediğimiz ikisinin birden tutması: toprak kuru **ve** yağmur yok. Sensörlerin hepsi sağlam, bozuk olan karar.", "With “or”, one condition is enough, so it waters wet soil whenever it is not raining. We want both: dry soil **and** no rain. Every sensor is fine; the decision is broken."] },
+  { id: "k-harf", lv: 0, t: "g", img: "g6", m: 8, n: ["Ekranda saçma harfler", "Gibberish on the screen"],
+    s: ["Kart bilgisayara “Merhaba” yolluyor. Ekranda ise kutular ve garip işaretler çıkıyor.", "The board sends “Hello” to the computer. The screen shows boxes and strange signs."],
+    tests: [
+      [["Programdaki konuşma hızına bak", "Check the speed set in the program"], 1, ["9600 yazıyor.", "It says 9600."]],
+      [["Ekran penceresindeki hız ayarına bak", "Check the speed set in the monitor window"], 1, ["115200 seçili.", "115200 is selected."]],
+      [["USB kablosunu değiştir", "Swap the USB cable"], 2, ["Yine garip işaretler.", "Still strange signs."]],
+      [["“Merhaba” yerine “Selam” yolla", "Send “Hi” instead of “Hello”"], 2, ["Yine garip, ama başka işaretler.", "Still strange, but different signs."]]],
+    best: [0, 1], c: [["İki taraf farklı hızda konuşuyor", "The two sides use different speeds"], ["Kablo bozuk", "A bad cable"], ["Kart yanlış kelimeyi yolluyor", "The board sends the wrong word"], ["Ekran bozuk", "The screen is broken"]],
+    x: ["Kart ile bilgisayar aynı hızda anlaşmak zorunda. Biri yavaş anlatırken öteki hızlı dinlerse her harfi yanlış yerden böler. Anlamsız harf görünce ilk bakılacak yer bu sayıdır; adına baud denir.", "The board and the computer must agree on a speed. If one talks slowly while the other listens fast, every letter gets cut in the wrong place. Gibberish means check this number first; it is called the baud rate."] }
+);
+// Zor vakalar hangi dersten sonra anlaşılır / the lesson after which each hard case makes sense
+const VAKA_DERS = { "gps-sus": "g29", precharge: "el7", "i2c-kilit": "g26", "rs485-uzak": "g28", "lidar-kayik": "ot9", kapi: "ot15", "dokuz-gun": "el-sure", stack: "g31", "gnd-yolu": "el-gnd1", "gec-goz": "ot-det", irf: "el-mos3", tty: "g25", "iki-yuz": "g20", pusula: "ot-deniz", "adc-bolucu": "el-yuk", "kopru-alti": "ot-ekf3", "can-tek": "g34", "sicrayan-arac": "ot-pid3", oncelik: "g32", "sessiz-tarama": "ot-msg", kose: "al-astar2", "kutuda-olen": "el11", "yarim-kimlik": "g27", altmisbes: "g-millis" };

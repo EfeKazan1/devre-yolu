@@ -34,6 +34,8 @@ const Ds = (a, b, sheet, hit, x, y, o = {}) => ({ k: "ds", q: [a, b], sheet, hit
 const Tune = (a, b, sim, goal, sol, x, y, o = {}) => ({ k: "tune", q: [a, b], sim, goal, sol, ex: [x, y], ...o });
 // Flash: tek tek gelen cümlelere hızlı karar. rows = [[cümle, doğru mu], ...]
 const Flash = (a, b, yes, no, rows, x, y, o = {}) => ({ k: "flash", q: [a, b], yes, no, rows, ex: [x, y], ...o });
+// Pic: doğru resme dokun. pics = [çizim(t) ya da metin, ...], ilki doğru. Soruya çizim eklemek için o.svg = t => "<svg..." / tap the right picture
+const Pic = (a, b, pics, x, y, o = {}) => ({ k: "pic", q: [a, b], pics, ex: [x, y], ...o });
 // Oyun: js/oyun.js içindeki bulmaca. lv 0 kolay, 1 orta, 2 zor
 const Oyun = (g, lv = 0) => ({ k: "game", g, lv });
 const TEACH = ["info", "brief", "b2", "tour", "walk"], scored = s => !TEACH.includes(s.k), examable = s => scored(s) && !["game", "tune"].includes(s.k);
