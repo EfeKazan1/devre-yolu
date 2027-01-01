@@ -8,7 +8,8 @@ const act = (k, tr, en) => ({ k, n: [tr, en], act: true });
 
 const UEN = { " hücre": " cells" }; // çevrilmesi gereken ayar birimleri / units that need translating
 function mountSim(host, id, lang) {
-  const d = SIMS[id], li = lang == "en" ? 1 : 0, s = { L: li, p: {}, t: 0, ...(d.init ? d.init() : {}) }, inp = {};
+  const d = SIMS[id]; if (d.html) return d.html(host, lang); // kendi ekranını kuran simülasyon (ROS 2 masası) / a sim with its own layout
+  const li = lang == "en" ? 1 : 0, s = { L: li, p: {}, t: 0, ...(d.init ? d.init() : {}) }, inp = {};
   host.sim = s; host.put = (k, v) => { const i = inp[k]; if (!i) return; i.type == "checkbox" ? i.checked = v : i.value = v; (i.oninput || i.onchange)(); }; // ayar soruları okur ve çözümü koyar / read and set by tuning questions
   host.className = "sim"; host.innerHTML = "";
   const cv = document.createElement("canvas"), ctl = document.createElement("div"), say = document.createElement("p");
