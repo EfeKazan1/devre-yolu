@@ -1,18 +1,31 @@
 # Devre Yolu
 
-Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygulama: devre bağla, arıza bul, kod yaz. Türkçe ve İngilizce. Ücretsiz, reklamsız, hesapsız.
+Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygulama: devre bağla, arıza bul, bulmaca çöz, kod yaz.
 
-**Aç:** https://efekazan1.github.io/devre-yolu/
+<a href="https://efekazan1.github.io/devre-yolu/"><img src="simge/ac.png" width="300" alt="Uygulamayı aç"></a>
 
-![Devre Yolu](simge/paylas.png)
+Kurulum yok, hesap yok, ücretsiz. Düğmeye basınca tarayıcıda açılır: **https://efekazan1.github.io/devre-yolu/**
+
+**English:** Learn embedded systems by doing. [Open the app](https://efekazan1.github.io/devre-yolu/) and press **EN** on the first screen. Free, no account, works offline.
+
+[![Devre Yolu](simge/paylas.png)](https://efekazan1.github.io/devre-yolu/)
+
+## Nasıl oynanır?
+
+1. Uygulamayı aç ve **Başla**'ya bas. Hiç bilmiyorsan sorun değil: ilk ders kartı tanıtıyor.
+2. Temelin varsa ana ekrandan doğrudan ileri bir bölüme geç.
+3. Her konu iki turda biter: önce öğrenirsin, sonra karışık sırayla tekrar edersin.
+4. Sıkılınca **Bulmaca**'ya, **Arıza masası**'na ya da **Sınav**'a geç.
+
+İlerlemen kendi cihazında saklanır. Başka cihaza Ayarlar'daki kodla taşırsın.
 
 ## Telefona kur
 
-- **iPhone:** Linki Safari'de aç, Paylaş, Ana Ekrana Ekle.
+- **iPhone:** Linki Safari'de aç. Adresin solundaki üç çizgi, Paylaş, aşağı ok, Ana Ekrana Ekle. iOS 26'da Paylaş sağdaki ••• içinde.
 - **Android:** Linki Chrome'da aç, "Kur" düğmesine ya da menüde Ana ekrana ekle'ye bas.
 - **Mac / Windows:** Chrome'da adres çubuğundaki yükle simgesi; Safari'de Dosya, Dock'a Ekle.
 
-İlk açılıştan sonra internetsiz de çalışır. İlerleme yalnız kendi cihazında durur.
+İlk açılıştan sonra internetsiz de çalışır.
 
 ## İçinde ne var?
 
@@ -23,6 +36,18 @@ Gömülü sistemler, elektronik, otonomi ve algoritmayı yaparak öğreten uygul
 - 37 simülasyon ve ekranda okunan 16 datasheet özeti (ATmega328P, IRLZ44N, MPU-6050, BMS...)
 - Şema okuma, devreyi kendin bağlama, arıza masası, günlük sınav, yanlışların tekrarı
 - VS Code'da yazılan 18 C ve Python görevi: Lab > Kod görevleri
+
+## Kendi bilgisayarında çalıştırmak
+
+Düz HTML, CSS ve JavaScript. Derleme adımı ve bağımlılık yok.
+
+```sh
+git clone https://github.com/EfeKazan1/devre-yolu.git
+cd devre-yolu
+python3 -m http.server 8000
+```
+
+Sonra tarayıcıda `http://localhost:8000` adresini aç.
 
 ## Yapan
 
