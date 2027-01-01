@@ -55,4 +55,9 @@ Giriş için Google Firebase kullanılır. Kendi kopyanı yayınlarsan `js/hesap
 
 **Süleyman Efe Kazan** · [GitHub](https://github.com/EfeKazan1) · [LinkedIn](https://www.linkedin.com/in/s%C3%BCleyman-efe-kazan-0a21632b8/)
 
+Bilgisayar mühendisliği öğrencisi. Gömülü yazılım ve otonom araçlar üzerine çalışıyor, TEKNOFEST İnsansız Kara Aracı takımı Tulgar'da.
+
+- [avr-uart](https://github.com/EfeKazan1/avr-uart): ATmega328P'de kütüphanesiz, kesmeli UART'tan Modbus RTU ve RS-485'e beş adım
+- [ros2-car-project](https://github.com/EfeKazan1/ros2-car-project): ROS 2 ve Gazebo'da lidarla engelden kaçan otonom araç
+
 Fotoğrafların kaynakları ve lisansları uygulamada: Ayarlar > Fotoğrafların kaynakları.

@@ -338,8 +338,13 @@ const meCard = more => `<section class="me" aria-label="${t("Uygulamayı yapan",
 <div class="ml">${[["GitHub", "EfeKazan1", ME.gh], ["LinkedIn", ME.n, ME.li]].map(([a, b, u]) => `<a href="${u}" target="_blank" rel="noopener"><i></i><span><b>${a}</b>${b}</span>${I_("go")}</a>`).join("")}</div></section>`;
 const meGo = () => { const b = $("#b-me"); if (b) b.onclick = () => { tab = "me"; home(); scrollTo(0, 0); }; };
 function vMe(m) {
-  m.innerHTML = `<div class="wrap">${meCard()}<p>${t(...ME.bio)}</p><h3>${t("Projeler", "Projects")}</h3><div class="list">${ME.p.map(([n, d, u]) => `<a class="item" href="${u}" target="_blank" rel="noopener"><div><b>${Array.isArray(n) ? t(...n) : n}</b><span>${t(...d)}</span></div>${I_("go")}</a>`).join("")}</div>
+  const sat = ([n, d, u]) => { const ic = `<div><b>${Array.isArray(n) ? t(...n) : n}</b><span>${t(...d)}</span></div>`; return u ? `<a class="item" href="${u}" target="_blank" rel="noopener">${ic}${I_("go")}</a>` : `<div class="item">${ic}</div>`; };
+  m.innerHTML = `<div class="wrap">${meCard()}<p>${t(...ME.bio)}</p>
+<h3>${t("Otonom araçlar", "Autonomous vehicles")}</h3><canvas class="mly" role="img" aria-label="${t("Canlandırma: araç lidarla engelleri görüp harita çıkararak ilerliyor", "Animation: a car maps obstacles with lidar as it drives")}"></canvas><div class="list">${ME.ot.map(sat).join("")}</div>
+<h3>${t("Kütüphanesiz, beş adımda UART'tan RS-485'e", "From UART to RS-485 in five steps, no libraries")}</h3><p>${t("ATmega328P'nin register'larına doğrudan yazıyorum. Her adımın kodu, ölçümleri ve yaptığım hatalar GitHub'da.", "I write straight to the ATmega328P registers. The code, the measurements and my mistakes for each step are on GitHub.")}</p><ol class="adm">${ME.ad.map(([n, d, u], i) => `<li style="--i:${i}"><a href="${ME.av + u}" target="_blank" rel="noopener"><i>${i + 1}</i><div><b>${t(...n)}</b><span>${t(...d)}</span></div>${I_("go")}</a></li>`).join("")}</ol>${meBusH(t)}
+<h3>${t("Öbür projeler", "Other projects")}</h3><div class="list">${ME.p.map(sat).join("")}</div>
 <h3>Devre Yolu</h3><p>${t("Gömülü sistem, elektronik, otonomi ve algoritmayı okuyarak değil, devre bağlayarak, arıza bularak ve kod yazarak öğrenmek için. Ücretsiz ve reklamsız.", "For learning embedded systems, electronics, autonomy and algorithms by wiring circuits, finding faults and writing code, not just reading. Free, no ads.")}</p>${WEB ? `<button class="btn sm" id="b-sh">${t("Arkadaşına gönder", "Send to a friend")}</button>` : ""}</div>`;
+  meYol($(".mly", m)); meBus($(".mb", m), t);
   const s = $("#b-sh"); if (s) s.onclick = async () => { try { if (navigator.share) await navigator.share({ title: "Devre Yolu", url: ME.web }); else { await navigator.clipboard.writeText(ME.web); toast(t("Link kopyalandı.", "Link copied.")); } } catch {} };
 }
 // ---------- kurma / install ----------
