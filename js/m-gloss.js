@@ -4,6 +4,9 @@
 {
 GLOSS.push(...`Pin|Çipin ya da kartın dışarıya açılan bacağı. Kabloyu buraya takarsın.|A leg of the chip or board that reaches the outside. You plug wires here.|Pin|1|1
 GND|Devrenin sıfır noktası. Bütün gerilimler ona göre ölçülür, bütün akımlar oraya döner.|The circuit's zero point. Every voltage is measured from it and every current returns to it.|GND||1
+Potansiyometre|Çevirdikçe orta bacağındaki gerilim değişen üç bacaklı ayar düğmesi.|A three-legged knob; turning it changes the voltage on its middle leg.|Potentiometer|1|1
+Eşik|Programın karar değiştirdiği sınır sayısı. 700'ü geçince alarm gibi.|The limit where a program changes its decision, such as an alarm above 700.|Threshold|1|1
+Kalibrasyon|Sensörün gerçek en küçük ve en büyük değerini ölçüp programa yazmak.|Measuring a sensor's real smallest and largest value and writing them into the program.|Calibration|1|1
 Volt|İki nokta arasındaki itme gücünün birimi. Suyun yüksekliği gibi.|The unit of the push between two points, like the height of water.|Volt|1|1
 Amper|Bir saniyede geçen elektriğin birimi. Borudan akan su gibi.|The unit of how much electricity flows each second, like water in a pipe.|Amp|1|1
 Ohm|Direncin birimi. Büyüdükçe akım azalır.|The unit of resistance. The larger it is, the smaller the current.|Ohm|1|1

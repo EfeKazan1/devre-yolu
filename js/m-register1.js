@@ -69,7 +69,7 @@ printf("%d", m);` }),
 Q("`byte m = 1;` sonra `m = m << 8;` yazdın. m kaç olur?", "You wrote `byte m = 1;` and then `m = m << 8;`. What is m?", [["0: anahtar soldan dışarı düştü", "0: the switch fell off the left end"], ["8", "8"], ["1: bir tur atıp geri döner", "1: it goes round and comes back"], ["128", "128"]], "Kutuda sekiz yer var, 0'dan 7'ye. Sekizinci adımda dışarı düşer ve geri gelmez.", "The box has eight places, 0 to 7. On the eighth step it falls out and does not come back."),
 O("Bu değerler, 1'in sola yürüyüşü. Sırala.", "These values are a 1 walking left. Put them in order.", ["1 << 0", "1 << 1", "1 << 3", "1 << 4", "1 << 6"], "Ok ne kadar büyük sayı gösterirse anahtar o kadar soldadır ve ağırlığı o kadar büyüktür.", "The larger the number after the arrows, the further left the switch and the heavier it is."),
 Q("Bir arkadaşın kodda `64` yazmış, sen `1 << 6`. İkisi de çalışıyor. Seninki neden daha iyi?", "A friend wrote `64` in the code, you wrote `1 << 6`. Both work. Why is yours better?", [["Hangi anahtar olduğu hemen görülüyor", "It shows at once which switch it is"], ["Daha hızlı çalışıyor", "It runs faster"], ["Daha az yer kaplıyor", "It takes less memory"], ["64 yazmak yasak", "Writing 64 is not allowed"]], "Derleyici ikisini aynı sayıya çevirir. Kazanan, üç ay sonra kodu okuyan sensin.", "The compiler turns both into the same number. The winner is you, reading the code three months later.")
-], { games: "rover1" });
+], { games: "iz1" });
 
 LX("yak", ["Bir biti yak, ötekilere dokunma", "Turn one bit on, leave the rest alone"],
 ["`|` işareti: biri bile açıksa sonuç açık.", "The `|` sign: if either one is on, the result is on."],
@@ -173,7 +173,7 @@ void loop() {
 }`, 2, "`desen` her `loop` başında yeniden 1 yapılıyor. Kutuyu `loop`'un dışına koy, aklında kalsın.", "`desen` is set to 1 again at the start of every `loop`. Move the box outside `loop` so it is remembered."),
 O("Koşan ışığın bir turunu sırala.", "Put one round of the running light in order.", [["Deseni pinlere dök", "Pour the pattern onto the pins"], ["Göz görsün diye bekle", "Wait so the eye can see"], ["Deseni bir yer kaydır", "Shift the pattern one place"], ["Desen bittiyse başa al", "If it ran out, start again"]], "Göster, bekle, değiştir, denetle. Oyunlar ve ekranlar da aynı dört adımla çalışır.", "Show, wait, change, check. Games and displays work in the same four steps."),
 Q("Bu kod sekiz pini **tek tek** yazıyor: önce 2, sonra 3, sonra 4... Sence çip sekizini **aynı anda** yazabilir mi?", "This code writes the eight pins **one by one**: first 2, then 3, then 4. Could the chip write all eight **at the same moment**?", [["Evet, pinler çipte de sekizerli kutularda durur", "Yes, pins sit in boxes of eight inside the chip too"], ["Hayır, pinler birbirinden bağımsızdır", "No, pins are independent of each other"], ["Yalnız STM32 yapabilir", "Only an STM32 can"], ["Yalnız iki pin aynı anda yazılabilir", "Only two pins can be written together"]], "O kutuların adı **register**. Bir sonraki bölümde kapağını açıyoruz.", "Those boxes are called **registers**. We lift their lid in the next units.")
-], { games: "rover1" });
+], { games: "bit0 iz2" });
 
 // Eski iki bit dersi buraya taşınır, adları sadeleşir / the two older bit lessons move here with plainer titles
 { const al = id => { const u = t.units.find(u => u.ls.some(l => l.id == id)); return u.ls.splice(u.ls.findIndex(l => l.id == id), 1)[0]; }, g3 = al("g3"), b2 = al("g-bit2"), u = unitOf(t, "Bitler: küçük anahtarlar"); u.ls.push(b2, g3); }

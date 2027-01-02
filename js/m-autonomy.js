@@ -151,7 +151,7 @@ F("Haritayı kaydet.", "Save the map.", c`
 ros2 run nav2_map_server ‹map_saver_cli›
   ‹-f› ~/haritalar/laboratuvar
 # iki dosya: laboratuvar.pgm + laboratuvar.‹yaml›`, ["map_loader", "txt", "-x"], "`.pgm` resmin kendisi, `.yaml` kare boyu ve başlangıç noktası. İkisi birlikte taşınır.", "The `.pgm` is the picture, the `.yaml` holds square size and origin. They travel together.")
-], { games: "lidar1 yol1" });
+], { games: "lidar1 lidar2" });
 
 after(t, "ot-slam3");
 LX("harkal", ["Bozuk haritayı okumak", "Reading a bad map"],
@@ -176,12 +176,12 @@ I("Arabayla tatile çıkıyorsun. Telefon haritası yolu çizer: “şu otoyol, 
 O("Tıklamadan tekerleğe.", "From click to wheel.", [["RViz'de haritaya tıkladın: hedef", "You click on the map in RViz: a goal"], ["Planlayıcı haritada bir yol çizdi", "The planner draws a path on the map"], ["Kontrolcü yola bakıp hız seçti", "The controller looks at the path and picks a speed"], ["`/cmd_vel` yayınlandı", "`/cmd_vel` is published"], ["Motor sürücüsü tekerlekleri döndürdü", "The motor driver turns the wheels"]], "Son iki adım saniyede 20 kez, ikinci adım yaklaşık saniyede bir kez olur.", "The last steps happen about 20 times a second, the second one about once a second."),
 I("Haritaya dokun: robot oraya gider. Kutuyu işaretlersen dokunduğun yere engel koyarsın. Çizgi **planlayıcının** yolu, robotun hareketi **kontrolcünün** kararı.", "Tap the map and the robot goes there. Tick the box and your taps place obstacles. The line is the **planner's** path, the motion is the **controller's** decision.", { h: ["Canlı izle", "Watch it live"], sim: "nav" }),
 V("Bu iş kimin? ", "Whose job is it?", ["Planlayıcı", "Planner"], ["Kontrolcü", "Controller"], [[["Hangi kapıdan geçileceğini seçmek", "Choosing which door to go through"], true], [["Önüne çıkan insan için yavaşlamak", "Slowing for a person who steps out"], false], [["Çıkmaz sokağa girmemek", "Avoiding a dead end"], true], [["Virajda hızı azaltmak", "Slowing in a bend"], false], [["Haritanın öbür ucuna yol bulmak", "Finding a way to the far end of the map"], true]], "Planlayıcı uzağı ve bütünü, kontrolcü önündeki 2–3 metreyi görür.", "The planner sees far and the whole, the controller the next 2–3 metres."),
-Oyun("yol", 0),
+Oyun("karar", 1),
 N("Kontrolcü 20 Hz çalışıyor, robot 0,6 m/s gidiyor. İki karar arasında kaç cm gider?", "The controller runs at 20 Hz and the robot moves at 0.6 m/s. How many cm between two decisions?", 3, .05, "cm", "0,6 ÷ 20 = 0,03 m. 2 Hz'e düşerse 30 cm olur ve robot sarhoş gibi yürür.", "0.6 ÷ 20 = 0.03 m. At 2 Hz it would be 30 cm, and the robot staggers."),
 Q("Robot haritayı görüyor, yolu çiziyor ama hiç kımıldamıyor. `/cmd_vel` akıyor. Suçlu nerede?", "The robot has a map, draws a path, but does not move. `/cmd_vel` is flowing. Where is the fault?", [["Nav2'den sonra: motor sürücüsü, seri port ya da güç", "After Nav2: motor driver, serial port or power"], ["Planlayıcıda", "In the planner"], ["Haritada", "In the map"], ["Lidarda", "In the lidar"]], "Nav2 işini yaptı: hız istedi. Zincirin geri kalanı senin elektroniğin.", "Nav2 did its job: it asked for speed. The rest of the chain is your electronics."),
 M("Nav2 çalışmadan önce **mutlaka** hazır olması gerekenler?", "What must be ready **before** Nav2 can work?", 4, [["Harita ya da çalışan bir SLAM", "A map or a running SLAM"], ["Eksiksiz TF ağacı", "A complete TF tree"], ["`/scan` gibi engel verisi", "Obstacle data such as `/scan`"], ["`/cmd_vel` dinleyen bir motor sürücüsü", "A motor driver listening to `/cmd_vel`"], ["Bir yapay zekâ modeli", "An AI model"], ["İnternet", "Internet access"]], "Bu dördü yoksa Nav2 “bekliyorum” yazar durur. Hata çoğu zaman bunlardan birindedir.", "Without these four Nav2 just prints that it is waiting. The fault is usually one of them."),
 Q("Robot hedefe varınca bir türlü “vardım” demiyor, yerinde sağa sola dönüyor. En olası neden?", "At the goal the robot never says “arrived”; it keeps turning left and right. The likely cause?", [["Varış toleransı robotun yapabileceğinden küçük", "The goal tolerance is tighter than the robot can manage"], ["Harita çok büyük", "The map is too big"], ["Lidar hızlı", "The lidar is fast"], ["Pil dolu", "The battery is full"]], "“2 santim ve 1 derece içinde dur” diyorsan, robot 5 santimde durabiliyorsa sonsuza dek uğraşır. 10–25 cm ile başla.", "Ask for 2 cm and 1 degree from a robot that can manage 5 cm, and it will try forever. Start with 10–25 cm.")
-], { games: "yol1 rover1" });
+], { games: "karar1 masa1" });
 
 before(t, "ot-plan2");
 LX("kapi2", ["Costmap: kapıdan geçebilmek", "Costmap: getting through a doorway"],
@@ -208,7 +208,7 @@ scan:
   obstacle_min_range: 0.0
   obstacle_max_range: 2.5`, 5, "Lidar kendi gövdesini 0,15 m'de görüyor. `obstacle_min_range: 0.2` yaz ya da lidar sürücüsünde o açıları kapat.", "The lidar sees its own body at 0.15 m. Set `obstacle_min_range: 0.2`, or mask those angles in the lidar driver."),
 V("Bu ayar gerçek bir **ölçü** mü, yoksa bir **tercih** mi?", "Is this setting a **measurement** or a **preference**?", ["Ölçü", "Measurement"], ["Tercih", "Preference"], [["`robot_radius`", true], ["`inflation_radius`", false], [["Lidarın yeri", "The lidar's position"], true], ["`cost_scaling_factor`", false], [["Tekerlek yarıçapı", "Wheel radius"], true]], "Ölçüleri cetvelle al, bir daha dokunma. Yalnız tercihlerle oyna.", "Take measurements with a ruler and leave them. Tune only the preferences.")
-], { games: "yol2 yol1" });
+], { games: "lidar1 karar2" });
 
 after(t, "ot-bt");
 LX("takil", ["Robot takıldı: şimdi ne yapacak?", "The robot is stuck: now what?"],
@@ -241,5 +241,5 @@ Q("Robot cam kapıya dayanmış, lidar camı görmüyor, tekerlekler dönüyor. 
 N("Her kurtarma ortalama 8 saniye, en çok 4 deneme. Robot en kötü kaç saniye sonra insan çağırır?", "Each recovery takes 8 seconds on average, with at most 4 tries. After how many seconds at worst does it call a human?", 32, 0, ["saniye", "seconds"], "4 × 8 = 32 s. Hastanede bu çok uzun olabilir, depoda kısa. İstek belirler.", "4 × 8 = 32 s. Too long in a hospital perhaps, fine in a warehouse. The requirement decides."),
 Q("Teknede “geri git ve yeniden dene” neden aynen kullanılamaz?", "Why can you not simply use “back up and retry” on a boat?", [["Akıntı ve rüzgâr tekneyi durdururken de sürükler", "Current and wind keep pushing the boat even when it stops"], ["Tekne geri gidemez", "Boats cannot go backwards"], ["Suda lidar çalışmaz", "Lidar never works on water"], ["Aynen kullanılır", "You can"]], "Teknede “durmak” da bir iştir: motorla yerini korumak gerekir. Kurtarma planı araca göre yazılır.", "On a boat, staying still is work too: the motors must hold position. Write the recovery plan for the vehicle."),
 M("“Takıldım” mesajında neler olmalı ki uzaktaki insan yardım edebilsin?", "What should a “stuck” message contain so a distant human can help?", 4, [["Haritadaki konum", "Position on the map"], ["Son kamera görüntüsü", "The last camera image"], ["Hangi kurtarmaların denendiği", "Which recoveries were tried"], ["Kalan pil", "Remaining battery"], ["Robotun rengi", "The robot's colour"], ["Kodun tamamı", "The entire source code"]], "İyi hata mesajı, sorulacak ilk dört soruyu baştan cevaplar.", "A good error message answers the first four questions before they are asked.")
-], { games: "fsm2 yol2" });
+], { games: "fsm2 karar2" });
 }

@@ -103,7 +103,7 @@ void loop() {
 }`, 2, "Kutu her turda yeniden açılıp 0'lanıyor. Hatırlanacak kutu `loop`'un dışında, en üstte açılır.", "The box is opened again and set to 0 on every pass. A box that must remember is opened at the top, outside `loop`."),
 Q("Pin numarasını neden kutuya koyup `int led = 13;` yazarız?", "Why put the pin number in a box: `int led = 13;`?", [["LED başka pine geçince tek satır değişir, kod da okunur olur", "If the LED moves you change one line, and the code reads better"], ["Yoksa derlenmez", "Otherwise it does not compile"], ["Program hızlanır", "The program gets faster"], ["Pin daha çok akım verir", "The pin gives more current"]], "`digitalWrite(led, HIGH)` okuyan herkesin anladığı bir cümledir. 13 ise bir sırdır.", "`digitalWrite(led, HIGH)` is a sentence anyone understands. 13 is a secret."),
 V("Değişken adı olarak iyi mi?", "Is it a good variable name?", ["İyi", "Good"], ["Kötü", "Bad"], [["`motorHizi`", true], ["`x2b`", false], ["`pilVolt`", true], ["`asdf`", false], ["`sicaklik`", true]], "Üç hafta sonra kendi kodunu okuyacaksın. Kendine iyilik yap.", "In three weeks you will read your own code. Do yourself a favour.")
-], { games: "rover0" });
+], { games: "iz0" });
 
 editL("g-degisken", { title: ["Kutunun boyu: türler", "The size of the box: types"], brief: ["Her kutu her sayıyı almaz. Boyunu sen seçersin.", "Not every box fits every number. You choose the size."] });
 addPre("g-degisken",
@@ -161,7 +161,7 @@ if (derece = 60) {
 Q("Pil 3 V'un altındaysa ya da sıcaklık 60'ı geçtiyse robot dursun. Hangisi?", "Stop the robot if the battery is below 3 V or the temperature is over 60. Which one?", ["`if (volt < 3 || derece > 60)`", "`if (volt < 3 && derece > 60)`", "`if (volt = 3 || derece = 60)`", "`if (volt > 3 || derece < 60)`"], "İkisinden biri tehlikeyse durmak gerekir: “veya”. `&&` yazsan robot ikisi birden olana kadar giderdi.", "Either one is dangerous, so “or”. With `&&` the robot would keep going until both happened."),
 V("mesafe = 15, hiz = 40. Sorunun cevabı evet mi?", "mesafe = 15, hiz = 40. Is the answer yes?", ["Evet", "Yes"], ["Hayır", "No"], [["`mesafe < 20`", true], ["`hiz == 15`", false], ["`mesafe < 20 && hiz > 50`", false], ["`mesafe < 20 || hiz > 50`", true], ["`hiz != 0`", true]], "`&&` için ikisi de, `||` için biri yeter.", "`&&` needs both, `||` needs one."),
 O("Termostat: soğuksa ısıtıcıyı aç, sıcaksa kapat, ikisi de değilse dokunma.", "A thermostat: heat when cold, stop when hot, otherwise leave it alone.", ["if (derece < 20) {", "  isitici(HIGH);", "} else if (derece > 23) {", "  isitici(LOW);", "}"], "20 ile 23 arasında hiçbir şey yapmamak bilerek seçildi. Yoksa ısıtıcı 21'de sürekli açılıp kapanırdı.", "Doing nothing between 20 and 23 is on purpose. Otherwise the heater would switch on and off all the time around 21.")
-], { games: "fsm0 rover0" });
+], { games: "karar0 fsm0" });
 
 addPre("g-buton",
 I("Düğme sadece bir köprüdür: basınca iki teli birleştirir, bırakınca ayırır.\nAma bırakınca pin **havada** kalır. Hiçbir yere bağlı olmayan pin anten gibi davranır, odadaki elektrik gürültüsünü okur ve rastgele 0, 1 der.", "A button is only a bridge: press and it joins two wires, release and they part.\nBut when released, the pin is left **floating**. A pin connected to nothing acts like an antenna, picks up noise in the room and reads random 0s and 1s.", { h: ["Bırakınca ne olur?", "What happens on release?"], circ: "x_float" }),
@@ -238,7 +238,7 @@ Serial.println("bitti");`, 3, "`while` yalnız “devam mı?” sorusunu sorar, 
 Q("`while` ne zaman daha uygundur?", "When does `while` fit better?", [["Kaç kez olacağını bilmediğinde: “düğme bırakılana kadar bekle”", "When you do not know how many times: “wait until the button is released”"], ["Tam 10 kez yapılacaksa", "When it is exactly 10 times"], ["Hiç tekrar yoksa", "When nothing repeats"], ["Yalnız LED için", "Only for LEDs"]], "Sayısı belli: `for`. Bir şey olana kadar: `while`.", "Known count: `for`. Until something happens: `while`."),
 O("Geri sayım: 5 4 3 2 1 ve kalkış.", "A countdown: 5 4 3 2 1 and lift-off.", ["for (int i = 5; i > 0; i--) {", "  Serial.println(i);", "  delay(1000);", "}", "Serial.println(\"kalkis\");"], "`i--` bir azaltır. Koşul da ona göre döner: `i > 0`.", "`i--` subtracts one. The test turns around with it: `i > 0`."),
 N("`for (int i = 0; i < 20; i++) { delay(50); }` toplam kaç ms bekletir?", "How many ms does `for (int i = 0; i < 20; i++) { delay(50); }` wait in total?", 1000, 0, "ms", "20 tur × 50 ms = 1000 ms, yani 1 saniye.", "20 rounds × 50 ms = 1000 ms, one second.")
-], { games: "rover1 rover0" });
+], { games: "iz1 iz0" });
 LX("dizi", ["Dizi: yan yana kutular", "Arrays: boxes in a row"],
 ["Son 5 sıcaklığı tutmak için beş ayrı isim bulma. Bir isim, beş kutu.", "Do not invent five names for the last five temperatures. One name, five boxes."],
 ["İlk kutunun numarası 0. Beş kutulu dizide `[5]` diye bir kutu yoktur.", "The first box is number 0. An array of five has no box `[5]`."], [
@@ -278,7 +278,7 @@ printf("%d", toplam);`, run: 1 }),
 N("`float olcum[20]`, her `float` 4 bayt. Dizi kaç bayt yer kaplar?", "`float olcum[20]`, each `float` is 4 bytes. How many bytes does the array take?", 80, 0, ["bayt", "bytes"], "20 × 4 = 80. Uno'da toplam 2048 bayt var, büyük diziyi iki kez düşün.", "20 × 4 = 80. The Uno has 2048 bytes in all, so think twice before a big array."),
 Q("Son 10 ölçümün ortalamasını almak neden işe yarar?", "Why is averaging the last 10 readings useful?", [["Tek tek titreyen ölçümler birbirini dengeler", "Jittery readings balance each other out"], ["Sensör hızlanır", "The sensor gets faster"], ["Bellek boşalır", "It frees memory"], ["Gerilim artar", "Voltage rises"]], "Buna hareketli ortalama denir; ileride her sensörde kullanacaksın.", "It is called a moving average, and you will use it with every sensor."),
 O("Dizinin ortalamasını bul.", "Find the average of an array.", ["int toplam = 0;", "for (int i = 0; i < 10; i++) {", "  toplam += olcum[i];", "}", "int ort = toplam / 10;"], "Kutu aç, hepsini ekle, sayıya böl. `x += y` ile `x = x + y` aynı şeydir.", "Open a box, add them all, divide by the count. `x += y` is the same as `x = x + y`.")
-], { games: "rover0 bit0" });
+], { games: "iz2 iz1" });
 editL("g-dongu", { title: ["Döngü ve dizi birlikte", "Loops and arrays together"], brief: ["İki aracı aynı anda kullanmak, sınırları kaçırmamak.", "Using both tools at once without missing the limits."] });
 
 addPre("g-fonk",
@@ -334,7 +334,7 @@ void isik(int hangi, int sure) {
 }`, 2, "Yeni ışığı yakmadan önce ötekileri söndürmek gerekir. Pin, sen değiştirene kadar son hâlini korur.", "Turn the others off before lighting the new one. A pin keeps its last state until you change it."),
 Q("Yaya düğmesi eklemek istedin: basınca yeşil kısalsın. Ama program 4 saniye `delay`'de. Ne olur?", "You add a pedestrian button to shorten green. But the program sits in a 4-second `delay`. What happens?", [["Bekleme bitene kadar düğmeyi görmez", "It does not see the button until the wait ends"], ["Düğme delay'i keser", "The button cuts the delay"], ["Kart yeniden başlar", "The board restarts"], ["Işıklar karışır", "The lights get mixed up"]], "İşte `delay`'in sınırına geldin. Sıradaki ders tam bunu çözüyor.", "You have just met the limit of `delay`. The next lesson solves exactly this."),
 Tune("Sarı ışık uyarı modunda: 300 ms yanık, 700 ms sönük. Ayarla.", "Yellow in warning mode: 300 ms on, 700 ms off. Set it.", "blink", p => p.on == 300 && p.off == 700 || [`Şu an ${p.on} ms yanık, ${p.off} ms sönük.`, `Now ${p.on} ms on, ${p.off} ms off.`], { on: 300, off: 700 }, "Bir tur 1 saniye, doluluk yüzde 30. Kısa yanış daha çok dikkat çeker.", "One cycle is 1 second at 30 percent duty. Short flashes draw more attention.")
-], { games: "fsm0 rover1" });
+], { games: "fsm0 iz1" });
 LX("ikiis", ["İki iş birden: delay yetmiyor", "Two jobs at once: delay is not enough"],
 ["LED yanıp sönsün, düğme de anında çalışsın. Dene ve takıl.", "Blink an LED and react to a button at once. Try it and get stuck."],
 ["Program tek kişidir. `delay` ona “hiçbir şey yapma” der.", "The program is one person. `delay` tells it to do nothing."], [

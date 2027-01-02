@@ -49,76 +49,133 @@ Game("lidar", "ot", ["Lidar bulmacası", "Lidar puzzle"], ["Kenardaki sayılar l
   }
 });
 
-// ---------- 2. En ucuz yol / cheapest path ----------
-const NB = (i, n) => { const x = i % n, y = i / n | 0, o = []; if (x) o.push(i - 1); if (x < n - 1) o.push(i + 1); if (y) o.push(i - n); if (y < n - 1) o.push(i + n); return o; };
-const cheap = (c, n, S, G, nb = NB) => { const D = Array(n * n).fill(1e9), pr = [], Q = new Set([S]); D[S] = 0; while (Q.size) { let b = -1; for (const i of Q) if (b < 0 || D[i] < D[b]) b = i; Q.delete(b); if (b == G) break; for (const j of nb(b, n)) if (c[j] && D[b] + c[j] < D[j]) { D[j] = D[b] + c[j]; pr[j] = b; Q.add(j); } } const p = []; if (D[G] < 1e9) for (let i = G; i != null; i = pr[i]) p.unshift(i); return [D[G], p]; };
-Game("yol", "ot", ["En ucuz yol", "Cheapest path"], ["Robotu bayrağa götür. Her karenin bedeli pilden düşer, pil yetmeli.", "Drive the robot to the flag. Each square costs battery, and the battery must last."],
-["Robotun yanındaki kareye dokun, yol uzar. Yoldaki bir kareye dokunursan oraya kadar geri alınır. Çapraz gidilmez. En kısa yol her zaman en ucuz yol değildir.", "Tap a square next to the path to extend it. Tap a square on the path to go back there. No diagonals. The shortest path is not always the cheapest."],
-["Nav2'nin planlayıcısı aynı işi costmap üstünde yapar: duvara yakın hücre pahalı, açık alan ucuzdur. A* ve Dijkstra en ucuz toplamı bulur.", "Nav2's planner does the same on a costmap: cells near walls are expensive, open space is cheap. A* and Dijkstra find the lowest total."], {
+// ---------- 2. PWM atölyesi / PWM workshop ----------
+// dev: [ad, name, tür]; tür: led, fan, tit (titreşim motoru), rol (yalnız aç kapa) / rol only switches on and off
+const PAY = [[.1, ["zamanın onda birinde", "a tenth of the time"]], [.25, ["zamanın dörtte birinde", "a quarter of the time"]], [.5, ["zamanın yarısında", "half the time"]], [.75, ["zamanın dörtte üçünde", "three quarters of the time"]], [.9, ["neredeyse hep", "almost always"]]];
+const ALT = { led: ["LED", "LED"], fan: ["Fan", "Fan"], tit: ["Titreşim motoru", "Vibration motor"], rol: ["Uyarı lambası", "Warning lamp"] };
+const pvs = d => { const n = 4, T = 60; if (d <= 0) return "M0 34H240"; if (d >= 1) return "M0 6H240"; let p = "M0 34"; for (let i = 0; i < n; i++) p += `V6H${i * T + T * d}V34H${(i + 1) * T}`; return p; };
+const aletS = (k, d) => `<svg class="pal1" viewBox="0 0 56 56" aria-hidden="true">${k == "fan" || k == "tit" ? `<circle cx="28" cy="28" r="25" class="cz"/><g class="pd${d > .02 ? " dn" : ""}" style="--s:${(1.9 - 1.6 * d).toFixed(2)}s">${[0, 120, 240].map(a => `<path d="M28 28Q20 10 32 7Q40 14 28 28Z" transform="rotate(${a} 28 28)" class="kn"/>`).join("")}</g><circle cx="28" cy="28" r="4" class="gb"/>` : `<circle cx="28" cy="28" r="27" class="ha" style="opacity:${(.3 * d).toFixed(2)}"/><circle cx="28" cy="28" r="18" class="kn" style="opacity:${d.toFixed(2)}"/><circle cx="28" cy="28" r="18" class="cz"/>`}</svg>`;
+Game("pwm", "g", ["PWM atölyesi", "PWM workshop"], ["Her alete doğru pini ver, sonra `analogWrite` sayısını hedefe uyana kadar ayarla.", "Give each device the right pin, then set the `analogWrite` number until it matches the target."],
+["Kesik çizgi **hedef**, kalın çizgi **senin** sinyalin. Çizgi yukarıdayken pin açık, aşağıdayken kapalı. Kaydırıcıyla sayıyı değiştir: sayı büyüdükçe açık kalan parça uzar.\nIşığı ya da hızı **ayarlamak** için önünde **~** olan pin gerekir. Yalnız açılıp kapanan alet her pine takılabilir, ~ pinini ona harcama.", "The dashed line is the **target**, the thick line is **yours**. When the line is up the pin is on, when it is down the pin is off. Change the number with the slider: a larger number keeps it up for longer.\nTo **adjust** light or speed you need a pin with a **~** in front. A device that only switches on and off works on any pin, so do not spend a ~ on it."],
+["Gerçek projede de sıra böyle: önce kartta ~ ara, aleti tak, sonra sayıyı deneyerek bul. İçerideki timer'ı `analogWrite` senin yerine ayarlar.", "A real project goes the same way: look for the ~ on the board, plug the device in, then find the number by trying. `analogWrite` sets up the timer inside for you."], {
   make(r, lv) {
-    const n = 5 + lv, S = (n - 1) * n, G = n - 1;
-    for (;;) {
-      const c = Array.from({ length: n * n }, () => r() < .15 ? 0 : pk(r, [1, 1, 2, 2, 3, 4, 5, 6, 8, 9])); c[S] = 1; c[G] = 1; const [best, path] = cheap(c, n, S, G); if (best > 900) continue;
-      const mono = cheap(c, n, S, G, (i, n) => NB(i, n).filter(j => j == i + 1 || j == i - n))[0]; if (lv && mono <= best || path.length < 2 * n - 1 + (lv > 1 ? 2 : 0)) continue;
-      let g = S, gs = 0, vis = new Set([S]); while (g != G) { const o = NB(g, n).filter(j => c[j] && !vis.has(j) && (j == g + 1 || j == g - n)); if (!o.length) { gs = 1e9; break; } g = o.reduce((a, b) => c[b] < c[a] ? b : a); gs += c[g]; vis.add(g); } if (gs <= best + 1) continue;
-      return { n, c, S, G, best, path, bud: best + [3, 1, 0][lv] };
-    }
+    const K = sh(r, ["led", "fan", "tit"]), dv = lv ? K.slice(0, 2) : ["led"], al = dv.map(k => ({ k, d: pk(r, PAY)[0] })); if (lv && al[0].d == al[1].d) al[1].d = al[0].d == .5 ? .25 : .5;
+    const ev = sh(r, [3, 5, 6, 9, 10, 11]).slice(0, lv ? 2 : 1), no = sh(r, [2, 4, 7, 8, 12, 13]).slice(0, lv ? 2 : 0); if (lv > 1) al.splice(ri(r, 0, 2), 0, { k: "rol", d: 1 });
+    const pins = [...ev.map(p => "~" + p), ...no.map(String)].sort((a, b) => parseInt(b.replace("~", "")) - parseInt(a.replace("~", ""))); let e = 0; const sol = al.map(a => a.k == "rol" ? String(no[0]) : "~" + ev[e++]);
+    return { al, pins, sol, lv };
   },
-  ui({ n, c, S, G, path, bud }, h, { t, ready }) {
-    let p = [S]; h.innerHTML = `<div class="bat2"><i></i><b></b></div><div class="gg yol" style="--n:${n}">${rep(n * n, i => `<button class="gc${c[i] ? "" : " wl"}" data-i="${i}" style="--k:${c[i]}" ${c[i] ? "" : `aria-label="${t("duvar", "wall")}"`}>${i == S ? "<i class='rb'></i>" : i == G ? "<i class='fl'></i>" : c[i] || ""}</button>`)}</div>`;
-    const cs = all(h, ".gc"), sum = () => p.slice(1).reduce((a, i) => a + c[i], 0), paint = () => { cs.forEach((b, i) => { b.classList.toggle("on", p.includes(i)); b.classList.toggle("hd", p.at(-1) == i); }); const s = sum(); one(h, ".bat2 i").style.width = Math.max(0, 1 - s / bud) * 100 + "%"; one(h, ".bat2").classList.toggle("low", s > bud); one(h, ".bat2 b").textContent = t(`Harcanan ${s}, pil ${bud}`, `Used ${s}, battery ${bud}`); ready(p.at(-1) == G); };
-    drag(one(h, ".yol"), i => { if (!c[i]) return; const k = p.indexOf(i); if (k >= 0) p = p.slice(0, k + 1); else if (NB(p.at(-1), n).includes(i) && p.at(-1) != G) p.push(i); paint(); }); paint();
-    return { check() { const s = sum(); return s <= bud || t(`Yol ${s} tuttu, pil ${bud}. ${s - bud} birim daha ucuz bir yol var. Biraz dolanmayı dene.`, `Your path costs ${s} and the battery is ${bud}. A way that is ${s - bud} cheaper exists. Try a detour.`); }, solve() { p = [...path]; paint(); } };
-  }
-});
-
-// ---------- 3. Rover'a komut ver / program the rover ----------
-const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
-const flat = (m, f) => m.flatMap((k, i) => k == "P" ? f.map((x, j) => [x, i, j]) : [[k, i, -1]]);
-const drive = (P, seq) => { let { x, y, d } = P.st; const tr = [[x, y, d]]; for (let i = 0; i < seq.length; i++) { const k = seq[i][0]; if (k == "L") d = (d + 3) % 4; else if (k == "R") d = (d + 1) % 4; else { const X = x + DX[d], Y = y + DY[d]; if (X < 0 || Y < 0 || X >= P.n || Y >= P.n) return { tr, hit: "e", at: i }; if (P.ob.includes(Y * P.n + X)) return { tr, hit: "r", at: i }; x = X; y = Y; } tr.push([x, y, d]); if (y * P.n + x == P.go) return { tr, win: 1, at: i }; } return { tr }; };
-const rvBfs = P => { const s0 = [P.st.x, P.st.y, P.st.d], Q = [[s0, []]], S = new Set([s0 + ""]); for (let q = 0; q < Q.length; q++) { const [[x, y, d], p] = Q[q]; if (y * P.n + x == P.go) return p; for (const k of "FLR") { const nd = k == "L" ? (d + 3) % 4 : k == "R" ? (d + 1) % 4 : d, X = k == "F" ? x + DX[d] : x, Y = k == "F" ? y + DY[d] : y; if (X < 0 || Y < 0 || X >= P.n || Y >= P.n || P.ob.includes(Y * P.n + X)) continue; const s = [X, Y, nd]; if (!S.has(s + "")) { S.add(s + ""); Q.push([s, [...p, k]]); } } } return null; };
-Game("rover", "al", ["Rover'a komut ver", "Program the rover"], ["Komutları sırala, rover bayrağa varsın.", "Line up the commands so the rover reaches the flag."],
-["**İleri** bir kare gider. **Sola** ve **sağa** olduğu yerde döner, ilerlemez. Komutları dizip **Çalıştır**'a bas: rover hepsini sırayla yapar. F1 kutusu varsa, içine koydukların programda her **F1** dediğinde baştan sona çalışır. İşte bu bir fonksiyondur.", "**Forward** moves one square. **Left** and **right** turn on the spot without moving. Line up the commands and press **Run**: the rover follows them in order. If there is an F1 box, whatever you put there runs in full each time the program says **F1**. That is a function."],
-["Gerçek araçta da böyle başlanır: önce hareketi küçük komutlara böl, sonra tekrar edeni fonksiyon yap. Robot tam söylediğini yapar, kastettiğini değil.", "Real vehicles start the same way: split the motion into small commands, then turn what repeats into a function. The robot does what you said, not what you meant."], {
-  make(r, lv) {
-    const n = [5, 6, 6][lv], M = [8, 5, 4][lv], K = [0, 4, 5][lv], tok = (l, s) => Array.from({ length: l }, () => pk(r, s)), silly = a => a.some((k, i) => k != "F" && k != "P" && a[i + 1] && a[i + 1] != "F" && a[i + 1] != "P");
-    for (;;) {
-      const f = lv ? tok(ri(r, 3, K), ["F", "F", "F", "L", "R"]) : [], m = lv ? tok(ri(r, 3, M), ["P", "P", "P", "F", "L", "R"]) : tok(ri(r, 5, M - 1), ["F", "F", "F", "L", "R"]); if (silly(f) || silly(m) || lv && (m.filter(k => k == "P").length < 2 || !f.includes("F") || !/[LR]/.test(f.join("") + m.join("")))) continue;
-      const P = { n, st: { x: ri(r, 0, n - 1), y: ri(r, 0, n - 1), d: ri(r, 0, 3) }, ob: [], go: -1, M, K }, d = drive(P, flat(m, f)); if (d.hit) continue; const cells = d.tr.map(([x, y]) => y * n + x), u = new Set(cells), end = cells.at(-1); if (u.size < [4, 6, 8][lv] || cells.indexOf(end) != cells.lastIndexOf(end) && cells.indexOf(end) < cells.length - 2) continue;
-      P.go = end; P.ob = [...Array(n * n).keys()].filter(i => !u.has(i) && r() < [.35, .5, .5][lv]); const b = rvBfs(P); if (!b || b.length < [5, M + 2, M + 5][lv] || !lv && !/[LR]/.test(b.join(""))) continue; if (!drive(P, flat(m, f)).win) continue;
-      if (!lv) { P.M = b.length + 1; P.sol = [b, []]; } else P.sol = [m, f]; return P;
-    }
-  },
-  ui(P, h, { t, ready }) {
-    const { n, st, ob, go, M, K } = P, NM = { F: ["İleri", "Forward"], L: ["Sola", "Left"], R: ["Sağa", "Right"], P: ["F1", "F1"] }, IC = { F: "M12 20V5M6 11l6-6 6 6", L: "M18 20V11H6M11 6L6 11l5 5", R: "M6 20V11h12M13 6l5 5-5 5", X: "M9 6h11v12H9l-6-6zM12 9l5 6M17 9l-5 6" }, ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`, ico = k => k == "P" ? "<b>F1</b>" : ic(k);
-    let pr = [[], []], ac = 0, busy = false, moved = false;
-    h.innerHTML = `<div class="rvw"><div class="gg rov" style="--n:${n}">${rep(n * n, i => `<span class="gc${ob.includes(i) ? " wl" : ""}${i == go ? " go" : ""}">${i == go ? "<i class='fl'></i>" : ""}</span>`)}<i class="rv" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4L33 34L20 28L7 34Z"/></svg></i></div><div class="rvp"><div class="prg${K ? "" : " tek"}"></div><p class="rvm" role="status"></p></div></div><div class="pal" style="--b:${K ? 5 : 4}">${["F", "L", "R", ...(K ? ["P"] : [])].map(k => `<button class="chip" data-k="${k}">${ico(k)}<span>${k == "P" ? t("çağır", "call") : t(...NM[k])}</span></button>`).join("")}<button class="chip" data-x aria-label="${t("Son komutu sil", "Remove the last command")}">${ic("X")}<span>${t("Sil", "Delete")}</span></button></div>`;
-    // Konum yüzdeyle left/top olarak verilir; üçgen her tarayıcıda tam karesinde durur / left/top keep the rover exactly on its square
-    const rv = one(h, ".rv"), cs = all(h, ".rov .gc"); let ang = st.d * 90; const put = ([x, y, d]) => { let q = d * 90; while (q - ang > 180) q -= 360; while (q - ang < -180) q += 360; ang = q; rv.style.left = x * 100 / n + "%"; rv.style.top = y * 100 / n + "%"; rv.style.transform = `rotate(${ang}deg)`; };
-    const S0 = [st.x, st.y, st.d], iz = ([x, y]) => cs[y * n + x].classList.add("iz"), home = () => { moved = false; cs.forEach(c => c.classList.remove("iz", "hb")); put(S0); };
-    const say = m => { one(h, ".rvm").textContent = m || (ac ? t("Şimdi F1'in içine yazıyorsun.", "You are now filling F1.") : pr[0].length ? t("Silmek istediğin komuta dokun.", "Tap a command to remove it.") : t("Alttan komut seç, kutulara sırayla dizilir.", "Pick commands below; they line up in the boxes.")); };
-    const dr = (hi = [-1, -1]) => { one(h, ".prg").innerHTML = [[t("Program", "Program"), M], ...(K ? [["F1", K]] : [])].map(([nm, z], q) => `<div class="pr1 ${K && ac == q ? "on" : ""}" data-q="${q}"><b>${nm}<small>${pr[q].length}/${z}</small></b><div>${rep(z, i => `<button class="rsl ${pr[q][i] ? "" : "em"} ${(q ? hi[1] : hi[0]) == i ? "hi" : ""}" data-s="${q}:${i}" aria-label="${pr[q][i] ? t(...NM[pr[q][i]]) + ", " + t("çıkar", "remove") : t("boş yer", "empty slot")}">${pr[q][i] ? ico(pr[q][i]) : ""}</button>`)}</div></div>`).join("");
-      all(h, "[data-q]").forEach(b => b.onclick = () => { if (!busy) { ac = +b.dataset.q; say(); dr(); } }); all(h, "[data-s]").forEach(b => b.onclick = e => { e.stopPropagation(); if (busy) return; const [q, i] = b.dataset.s.split(":").map(Number); ac = q; if (pr[q][i]) { pr[q].splice(i, 1); if (moved) home(); } say(); dr(); });
-      all(h, ".pal button").forEach(b => b.disabled = busy || b.dataset.k == "P" && ac == 1 || "x" in b.dataset && !pr[ac].length); ready(!busy && pr[0].length > 0); };
-    const full = () => { const r = one(h, `.pr1[data-q="${ac}"]`); r.classList.remove("dolu"); void r.offsetWidth; r.classList.add("dolu"); say(ac ? t(`F1 dolu (en çok ${K}).`, `F1 is full (${K} at most).`) : K ? t(`Program dolu (en çok ${M}). Tekrarı F1'e taşı.`, `Full (${M} at most). Move repeats into F1.`) : t(`Program dolu (en çok ${M}). Daha kısa yol var.`, `Full (${M} at most). There is a shorter way.`)); };
-    all(h, "[data-k]").forEach(b => b.onclick = () => { if (busy) return; if (moved) home(); if (pr[ac].length >= (ac ? K : M)) return full(); pr[ac].push(b.dataset.k); say(); dr(); });
-    one(h, "[data-x]").onclick = () => { if (busy) return; if (moved) home(); pr[ac].pop(); say(); dr(); }; dr(); say(); put(S0);
+  ui({ al, pins, sol, lv }, h, { t, ready }) {
+    const pn = al.map(() => lv ? null : pins[0]), v = al.map(a => a.k == "rol" ? 255 : 0), ev = i => pn[i] && pn[i][0] == "~", ol = i => !pn[i] ? 0 : al[i].k == "rol" || ev(i) ? v[i] / 255 : v[i] < 128 ? 0 : 1, no = i => pn[i].replace("~", "");
+    h.innerHTML = al.map((a, i) => { const rol = a.k == "rol", ho = PAY.find(x => x[0] == a.d); return `<div class="pwa" data-i="${i}"><div class="pwh"><b>${t(...ALT[a.k])}</b><span>${rol ? t("hedef: yalnız yansın", "target: just switch on") : t("hedef: " + ho[1][0] + " açık", "target: on " + ho[1][1])}</span></div><div class="pwb"><svg class="pws" viewBox="-3 0 246 40" preserveAspectRatio="none" aria-hidden="true"><path class="hd" d="${pvs(a.d)}"/><path class="sn" d=""/></svg><i>${aletS(a.k, a.d)}<small>${t("hedef", "target")}</small></i><i><span class="pwl"></span><small>${t("senin", "yours")}</small></i></div>${lv ? `<div class="pwp" role="group" aria-label="${t("Pin seç", "Choose a pin")}">${pins.map(p => `<button class="chip" data-p="${p}">${p}</button>`).join("")}</div>` : ""}${rol ? "" : `<input type="range" min="0" max="255" value="0" aria-label="${t("analogWrite sayısı", "analogWrite number")}, ${t(...ALT[a.k])}">`}<code class="pwc"></code></div>`; }).join("");
+    const bx = all(h, ".pwa"), paint = () => { bx.forEach((b, i) => { const d = ol(i), a = al[i]; one(b, ".sn").setAttribute("d", pvs(d)); const L = one(b, ".pwl"), g = a.k + d.toFixed(2); if (L.dataset.g != g) { L.dataset.g = g; const pdN = one(L, ".pd"); if (pdN && d > .02 && pdN.classList.contains("dn")) pdN.style.setProperty("--s", (1.9 - 1.6 * d).toFixed(2) + "s"); else L.innerHTML = aletS(a.k, d); } one(b, ".pwc").textContent = !pn[i] ? t("Önce pin seç.", "Choose a pin first.") : a.k == "rol" ? `digitalWrite(${no(i)}, HIGH);` : `analogWrite(${no(i)}, ${v[i]});`; all(b, "[data-p]").forEach(c => { const o = pn.indexOf(c.dataset.p); c.classList.toggle("on", o == i); c.disabled = o >= 0 && o != i; }); b.classList.remove("bad"); }); ready(pn.every(Boolean) && al.every((a, i) => a.k == "rol" || v[i] > 0)); };
+    bx.forEach((b, i) => { all(b, "[data-p]").forEach(c => c.onclick = () => { pn[i] = pn[i] == c.dataset.p ? null : c.dataset.p; paint(); }); const s = one(b, "input"); if (s) s.oninput = () => { v[i] = +s.value; s.style.setProperty("--v", v[i] / 2.55 + "%"); paint(); }; }); paint();
     return {
-      run: 1,
-      async check() {
-        if (pr[0].includes("P") && !pr[1].length) { ac = 1; dr(); say(); return t("Programda F1 var ama F1 kutusu boş. Önce F1'in içine komut koy.", "The program calls F1, but the F1 box is empty. Put commands inside F1 first."); }
-        busy = true; home(); dr(); one(h, ".rov").scrollIntoView({ block: "nearest" }); const sq = flat(...pr), d = drive(P, sq), ms = sq.length > 14 ? 230 : 330; iz(d.tr[0]); await nap(220);
-        for (let i = 1; i < d.tr.length; i++) { if (!h.isConnected) return ""; dr([sq[i - 1][1], sq[i - 1][2]]); put(d.tr[i]); iz(d.tr[i]); await nap(ms); } if (!h.isConnected) return ""; if (d.win) return true;
-        moved = true; if (d.hit) { dr([sq[d.at][1], sq[d.at][2]]); const [x, y, z] = d.tr.at(-1); if (d.hit == "r") cs[(y + DY[z]) * n + x + DX[z]].classList.add("hb"); rv.classList.add("hit"); await nap(500); rv.classList.remove("hit"); }
-        busy = false; dr(d.hit ? [sq[d.at][1], sq[d.at][2]] : undefined); const no = d.at + 1;
-        return d.hit == "r" ? t(`${no}. adımda önündeki kayaya çarptı.`, `At step ${no} it drove into a rock.`) : d.hit ? t(`${no}. adımda haritadan çıkacaktı, durdu.`, `At step ${no} it would leave the map, so it stopped.`) : K && pr[1].length && !pr[0].includes("P") ? t("F1'e yazdıkların hiç çalışmadı, çünkü programda F1 yok. Programa F1 ekle.", "Nothing in F1 ran, because the program never calls it. Add F1 to the program.") : !sq.some(k => k[0] == "F") ? t("Yalnız döndü, hiç ilerlemedi. En az bir İleri gerek.", "It only turned and never moved. It needs a Forward.") : t("Komutlar bitti, bayrağa varamadı. Noktalar nereden geçtiğini gösteriyor.", "It ran out of commands before the flag. The dots show where it went.");
+      check() {
+        const w = (i, m) => { bx[i].classList.add("bad"); return m; }, A = i => t(...ALT[al[i].k]);
+        for (let i = 0; i < al.length; i++) if (al[i].k != "rol" && !ev(i)) return w(i, al.some((a, j) => a.k == "rol" && ev(j)) ? t(`**${A(i)}** ${no(i)} numarada ve önünde ~ yok, o yüzden ayarlanamıyor. ~ pinini yalnız açılıp kapanan alet tutuyor, yerlerini değiştir.`, `**${A(i)}**: pin ${no(i)} has no ~, so it cannot be adjusted. The device that only switches is holding a ~ pin; swap them.`) : t(`**${A(i)}** ${no(i)} numarada. Önünde ~ yok: ya tam açık ya kapalı, arası olmaz.`, `**${A(i)}**: pin ${no(i)} has no ~, so the device is fully on or off with nothing between.`));
+        for (let i = 0; i < al.length; i++) { if (al[i].k == "rol") continue; const d = v[i] / 255 - al[i].d; if (Math.abs(d) > .05) return w(i, d > 0 ? t(`**${A(i)}** hedeften uzun süre açık kalıyor. Sayıyı küçült.`, `**${A(i)}**: on for longer than the target. Lower the number.`) : t(`**${A(i)}** hedeften kısa süre açık kalıyor. Sayıyı büyüt.`, `**${A(i)}**: on for less time than the target. Raise the number.`)); }
+        return true;
       },
-      solve() { busy = false; ac = 0; pr = P.sol.map(x => [...x]); home(); dr(); say(t("Çalıştır'a bas, çözümü izle.", "Press Run and watch the solution.")); }
+      solve() { al.forEach((a, i) => { pn[i] = sol[i]; if (a.k != "rol") { v[i] = Math.round(a.d * 255); const s = one(bx[i], "input"); s.value = v[i]; s.style.setProperty("--v", v[i] / 2.55 + "%"); } }); paint(); }
     };
   }
 });
 
-// ---------- 4. Akım sudoku / current sudoku ----------
+// ---------- 3. Map tezgâhı / map bench ----------
+// Bir iş: kaynak aralık, hedef aralık, alet ve iki uçta istenen hâl / a job: source range, target range, device and what is wanted at both ends
+const POTI = [
+  [0, "led", 0, 255, ["Düğme **başta** iken LED sönük, **sonda** iken tam parlak olsun.", "LED off with the knob at the **start**, fully bright at the **end**."]],
+  [0, "srv", 0, 180, ["Düğme **başta** iken servo **0**, **sonda** iken **180** derecede dursun.", "Servo at **0** degrees with the knob at the **start**, **180** at the **end**."]],
+  [0, "yuz", 0, 100, ["Ekranda düğme **başta** iken yüzde **0**, **sonda** iken yüzde **100** yazsın.", "Show **0** percent with the knob at the **start** and **100** percent at the **end**."]],
+  [1, "led", 255, 0, ["Ters çalışsın: düğme **başta** iken LED tam parlak, **sonda** iken sönük.", "Work in reverse: LED fully bright at the **start**, off at the **end**."]],
+  [1, "srv", 30, 150, ["Kol bir yere çarpmasın: düğme **başta** iken **30**, **sonda** iken **150** derece.", "Keep the arm clear: **30** degrees at the **start**, **150** at the **end**."]],
+  [1, "fan", 60, 255, ["Fan 60'ın altında dönemiyor. Düğme **başta** iken en yavaş dönsün, **sonda** iken tam hız.", "The fan cannot turn below 60. Slowest turning at the **start**, full speed at the **end**."]],
+  [1, "srv", 180, 0, ["Ters çalışsın: düğme **başta** iken **180**, **sonda** iken **0** derece.", "Work in reverse: **180** degrees at the **start**, **0** at the **end**."]]];
+const SENS = [[200, 800, ["Işık sensörü karanlıkta **200**, aydınlıkta **800** veriyor.", "The light sensor gives **200** in the dark and **800** in bright light."], [["karanlık", "dark"], ["aydınlık", "bright"]], [["led", 255, 0, ["Karanlıkta LED tam parlak, aydınlıkta sönük olsun.", "LED fully bright in the dark, off in bright light."]], ["yuz", 0, 100, ["Karanlıkta yüzde 0, aydınlıkta yüzde 100 yazsın.", "Show 0 percent in the dark and 100 percent in bright light."]]]],
+  [750, 300, ["Nem sensörü kuru toprakta **750**, ıslak toprakta **300** veriyor.", "The moisture sensor gives **750** in dry soil and **300** in wet soil."], [["kuru", "dry"], ["ıslak", "wet"]], [["yuz", 0, 100, ["Kuruda yüzde 0, ıslakta yüzde 100 yazsın.", "Show 0 percent when dry and 100 percent when wet."]], ["led", 255, 0, ["Kuruda LED tam parlak uyarsın, ıslakta sönsün.", "LED fully bright as a warning when dry, off when wet."]]]],
+  [100, 900, ["Su deposu boşken **100**, doluyken **900** okunuyor.", "The water tank reads **100** when empty and **900** when full."], [["boş", "empty"], ["dolu", "full"]], [["srv", 0, 180, ["İbre boşta 0, doluda 180 derecede dursun.", "The pointer stands at 0 degrees when empty and 180 when full."]], ["led", 255, 0, ["Boşken LED tam parlak uyarsın, doluyken sönsün.", "LED fully bright as a warning when empty, off when full."]]]]];
+const potG = (k, y, lim) => { const b = y < 0 || y > lim, u = Math.min(1, Math.max(0, y / lim)), a = (180 + 180 * u) * Math.PI / 180; return k == "srv" ? `<svg class="pal1" viewBox="0 0 56 56" aria-hidden="true"><rect x="12" y="34" width="32" height="18" class="cz"/><path class="kl" d="M28 34L${(28 + 24 * Math.cos(a)).toFixed(1)} ${(34 + 24 * Math.sin(a)).toFixed(1)}"/><circle cx="28" cy="34" r="5" class="gb"/></svg>` : k == "yuz" ? `<svg class="pal1" viewBox="0 0 56 56" aria-hidden="true"><rect x="5" y="17" width="46" height="22" class="cz"/><rect x="5" y="17" width="${(46 * u).toFixed(1)}" height="22" class="kn"/></svg>` : aletS(k, b ? 0 : u); };
+Game("pot", "g", ["Map tezgâhı", "Map bench"], ["`map()` satırının boşluklarını doldur, düğmeyi çevirince alet istenen gibi çalışsın.", "Fill the gaps in the `map()` line so the device does what is asked when the knob turns."],
+["Boşluğa dokun, sonra sayıya dokun. Sıra hep aynı: **değer, eski baş, eski son, yeni baş, yeni son**. İlk ikisi sana gelen sayının aralığı, son ikisi aletin istediği aralık.\n**Çalıştır** deyince düğme baştan sona döner, istenenle olanı yan yana görürsün.", "Tap a gap, then tap a number. The order never changes: **value, old start, old end, new start, new end**. The first pair is the range your number comes in, the last pair the range the device wants.\nPress **Run** and the knob turns from start to end; you see what was wanted next to what happened."],
+["`map` her ayar düğmesinin ve sensörün içinde var: oyun kolu, kumanda, gece lambası. Ters çalışsın istersen yeni aralığı ters yazman yeter.", "`map` sits inside every knob and sensor: joysticks, remotes, night lights. To work in reverse you just write the new range backwards."], {
+  make(r, lv) {
+    let a = 0, b = 1023, q0 = null, uc = [["başta", "start"], ["sonda", "end"]], al, lo, hi, q; if (lv < 2) [, al, lo, hi, q] = pk(r, POTI.filter(x => x[0] == lv)); else { const S = pk(r, SENS);[a, b, q0, uc] = S;[al, lo, hi, q] = pk(r, S[4]); }
+    const lim = { led: 255, fan: 255, srv: 180, yuz: 100 }[al], need = lv < 2 ? [lo, hi] : [a, b, lo, hi], ek = [0, 255, 180, 100, 1023, 512].filter(x => !need.includes(x)); return { a, b, lo, hi, al, q, q0, uc, lim, lv, chips: sh(r, [...new Set([...need, ...sh(r, ek).slice(0, lv < 2 ? 3 : 2)])]) };
+  },
+  ui(P, h, { t, md, ready }) {
+    const { a, b, lo, hi, al, q, q0, uc, lim, lv, chips } = P, n = lv < 2 ? 2 : 4, dog = lv < 2 ? [lo, hi] : [a, b, lo, hi], g = Array(n).fill(null); let sel = 0, kos = 0; const B = () => lv < 2 ? [a, b, ...g] : g, br = al == "srv" ? "°" : "", yz = y => al == "yuz" ? t("%" + y, y + "%") : y + br, hz = (x, [p, q, r, s]) => p == q ? 0 : Math.trunc((x - p) * (s - r) / (q - p)) + r;
+    const yaz = { led: "analogWrite(9, y);", fan: "analogWrite(5, y);", srv: "servo.write(y);", yuz: "Serial.println(y);" }[al];
+    h.innerHTML = `<p class="ptq">${q0 ? md(t(...q0)) + " " : ""}${md(t(...q))}</p><div class="ptk"><code>int x = analogRead(A0);</code><div class="pts"></div><code>${yaz}</code></div><div class="chips pcs">${chips.map(c => `<button class="chip m" data-c="${c}">${c}</button>`).join("")}</div><div class="ptr"><b></b><b>${t("istenen", "wanted")}</b><b>${t("olan", "yours")}</b>${[0, 1].map(i => `<span>${t(...uc[i])}<small>x = ${i ? b : a}</small></span><div>${potG(al, i ? hi : lo, lim)}<em>${yz(i ? hi : lo)}</em></div><div data-o="${i}"><em>?</em></div>`).join("")}</div>`;
+    const sl = one(h, ".pts"), sb = k => `<button class="rsl2 ${g[k] == null ? "em" : ""} ${sel == k ? "on" : ""}" data-s="${k}" aria-label="${t("boşluk", "gap")} ${k + 1}">${g[k] ?? "?"}</button>`;
+    const paint = () => { sl.innerHTML = `<code>int y = map(x, </code>${lv < 2 ? `<code>${a}, ${b}, </code>` : ""}${g.map((_, k) => `<span>${sb(k)}<code>${k < n - 1 ? ", " : ");"}</code></span>`).join("")}`; all(h, "[data-s]").forEach(x => x.onclick = () => { if (kos) return; sel = +x.dataset.s; paint(); }); ready(!kos && g.every(x => x != null)); };
+    const sil = () => all(h, "[data-o]").forEach(x => { x.className = ""; x.innerHTML = "<em>?</em>"; });
+    all(h, "[data-c]").forEach(c => c.onclick = () => { if (kos) return; sil(); g[sel] = +c.dataset.c; const k = g.findIndex(x => x == null); sel = k >= 0 ? k : sel; paint(); }); paint();
+    return {
+      run: 1,
+      async check() {
+        kos = 1; paint(); sil(); one(h, ".ptr").scrollIntoView({ block: "center", behavior: "smooth" }); const Y = [hz(a, B()), hz(b, B())], D = [lo, hi]; let m = true;
+        for (let i = 0; i < 2; i++) { await nap(320); if (!h.isConnected) return ""; const o = one(h, `[data-o="${i}"]`), ok = Y[i] == D[i]; o.innerHTML = potG(al, Y[i], lim) + `<em>${yz(Y[i])}</em>`; o.className = ok ? "ok" : "no"; if (!ok && m === true) m = Y[i] > lim ? t(`Düğme ${uc[i][0] == "başta" || uc[i][0] == "sonda" ? uc[i][0] + " iken" : "“" + uc[i][0] + "” ucundayken"} y **${Y[i]}** oldu. ${al == "yuz" ? "Yüzde en çok **100** olur." : `Bu alet en çok **${lim}** alır.`}`, `At “${uc[i][1]}” y became **${Y[i]}**. ${al == "yuz" ? "A percentage goes up to **100**." : `This device takes **${lim}** at most.`}`) : lv > 1 && (g[0] != a || g[1] != b) ? t("Önce ilk iki boşluk: sensörün iki uçta verdiği sayılar, aynı sırayla.", "First the two left gaps: the numbers the sensor gives at both ends, in the same order.") : Y[0] == D[1] && Y[1] == D[0] ? t("Sayılar doğru ama yön ters. Baş ile sonu yer değiştir.", "Right numbers, wrong direction. Swap the start and the end.") : t(`“${uc[i][0]}” ucunda **${yz(D[i])}** istendi, **${yz(Y[i])}** çıktı.`, `At “${uc[i][1]}” **${yz(D[i])}** was wanted, but it gave **${yz(Y[i])}**.`); }
+        await nap(250); kos = 0; paint(); return m;
+      },
+      solve() { dog.forEach((x, i) => g[i] = x); kos = 0; sil(); paint(); }
+    };
+  }
+});
+
+// ---------- 4. Satır satır izle / trace the code ----------
+// R satırları: [etiket, değişken, değer, neden] / rows: [label, variable, value, why]
+const IZ = [
+  [r => { const a = ri(r, 2, 6), b = ri(r, 1, 4), d = ri(r, 1, 3); return [`int x = ${a};\nint y = x + ${b};\nx = y;\ny = y - ${d};`, [[1, "x", a, [`x kutusuna ${a} kondu`, `${a} went into the box x`]], [2, "y", a + b, [`x'te ${a} var, üstüne ${b} eklendi`, `x holds ${a}, and ${b} is added`]], [3, "x", a + b, ["y'nin içindeki sayı x'e kopyalandı. y değişmedi", "the number in y was copied into x. y did not change"]], [4, "y", a + b - d, [`y'nin eski değerinden ${d} çıktı`, `${d} was taken from the old value of y`]]]]; },
+   r => { const a = ri(r, 1, 5), b = ri(r, 6, 9); return [`int a = ${a};\nint b = ${b};\nint gecici = a;\na = b;\nb = gecici;`, [[3, "gecici", a, ["a'nın değeri saklandı", "the value of a was kept safe"]], [4, "a", b, ["b'deki sayı a'ya geldi", "the number in b came into a"]], [5, "b", a, ["Saklanan eski a değeri b'ye kondu", "the old value of a went into b"]]]]; },
+   r => { const p = ri(r, 3, 6), k = ri(r, 1, 2); return [`int puan = ${p};\npuan = puan + ${k};\npuan++;\nint kopya = puan;\npuan = 0;`, [[2, "puan", p + k, [`${p} üstüne ${k}`, `${k} on top of ${p}`]], [3, "puan", p + k + 1, ["`++` bir artırır", "`++` adds one"]], [4, "kopya", p + k + 1, ["puanın o anki değeri kopyalandı", "the value of puan at that moment was copied"]], [5, "puan", 0, ["puan sıfırlandı, kopya etkilenmez", "puan was cleared; the copy is not affected"]]]]; }],
+  [r => { const b = ri(r, 1, 4), k = ri(r, 1, 3), n = ri(r, 3, 4); return [`int t = ${b};\nfor (int i = 0; i < ${n}; i++) {\n  t = t + ${k};\n}`, Array.from({ length: n }, (_, i) => [["i = " + i, "i = " + i], "t", b + k * (i + 1), [`önceki t'ye ${k} eklendi`, `${k} was added to the previous t`]])]; },
+   r => { const n = ri(r, 4, 5); return [`int t = 0;\nfor (int i = 1; i < ${n}; i++) {\n  t = t + i;\n}`, Array.from({ length: n - 1 }, (_, i) => [["i = " + (i + 1), "i = " + (i + 1)], "t", (i + 1) * (i + 2) / 2, ["bu turda eklenen sayı i'nin kendisi", "the number added in this round is i itself"]])]; },
+   r => { const d = ri(r, 7, 9), k = ri(r, 2, 3), R = []; let x = d, j = 1; while (x > 2) { x -= k; R.push([[j + ". tur", "round " + j], "x", x, [`x hâlâ 2'den büyüktü, ${k} azaldı`, `x was still above 2, so it dropped by ${k}`]]); j++; } return [`int x = ${d};\nwhile (x > 2) {\n  x = x - ${k};\n}`, R]; }],
+  [r => { const a = [ri(r, 2, 5), ri(r, 6, 8), ri(r, 1, 5), 9], s = [a[0], ...sh(r, a.slice(1))]; let m = s[0]; return [`int a[4] = {${s.join(", ")}};\nint b = a[0];\nfor (int i = 1; i < 4; i++) {\n  if (a[i] > b) b = a[i];\n}`, [1, 2, 3].map(i => { const o = m; m = Math.max(m, s[i]); return [["i = " + i, "i = " + i], "b", m, s[i] > o ? [`a[${i}] = ${s[i]}, ${o}'den büyük, b değişti`, `a[${i}] = ${s[i]} is larger than ${o}, so b changed`] : [`a[${i}] = ${s[i]} daha büyük değil, b aynı kaldı`, `a[${i}] = ${s[i]} is not larger, so b stayed`]]; })]; },
+   r => { const s = Array.from({ length: 4 }, () => ri(r, 1, 9)), L = 5; let n = 0; return [`int a[4] = {${s.join(", ")}};\nint n = 0;\nfor (int i = 0; i < 4; i++) {\n  if (a[i] > ${L}) n++;\n}`, s.map((v, i) => { if (v > L) n++; return [["i = " + i, "i = " + i], "n", n, v > L ? [`a[${i}] = ${v}, 5'ten büyük, n bir arttı`, `a[${i}] = ${v} is above 5, so n grew by one`] : [`a[${i}] = ${v}, 5'ten büyük değil, n aynı kaldı`, `a[${i}] = ${v} is not above 5, so n stayed`]]; })]; },
+   r => { const s = ri(r, 1, 3), R = []; let x = s; for (let i = 0; i < 4; i++) { const tek = x % 2; x = tek ? x + 1 : x / 2 + 3; R.push([["i = " + i, "i = " + i], "x", x, tek ? ["x tek sayıydı, 1 eklendi", "x was odd, so 1 was added"] : ["x çift sayıydı, yarısının üstüne 3 eklendi", "x was even, so it became its half plus 3"]]); } return [`int x = ${s};\nfor (int i = 0; i < 4; i++) {\n  if (x % 2 == 1) x = x + 1;\n  else x = x / 2 + 3;\n}`, R]; }]];
+Game("iz", "al", ["Satır satır izle", "Trace the code"], ["Programı kafanda çalıştır. Her adımdan sonra kutunun içinde kaç var?", "Run the program in your head. What is in the box after each step?"],
+["Solda program, altında adımlar var. Her adımda yalnız **bir kutu** değişir; içindeki yeni sayıyı tuşlarla yaz. `=` eşittir demek değildir, “sağdakini hesapla, soldaki kutuya koy” demektir.\nAcele etme, yukarıdan aşağı git. Takılırsan bir üstteki satıra bak.", "The program is on top, the steps are below. Each step changes just **one box**; key in its new number. `=` does not mean “equals”, it means “work out the right side and put it in the box on the left”.\nTake your time and go from top to bottom. If you get stuck, look at the row above."],
+["Hata ararken yapılan iş tam budur: her satırdan sonra kutuda ne olması gerektiğini bilirsin, ekrandaki başka çıkarsa suçlu satırı bulmuşsundur.", "This is exactly what you do when hunting a bug: you know what should be in the box after each line, and where the screen differs you have found the guilty line."], {
+  make(r, lv) { const [kod, R] = pk(r, IZ[lv])(r); return { kod, R }; },
+  ui({ kod, R }, h, { t, hl, md, ready }) {
+    const g = R.map(() => ""); let sel = 0; const et = x => Array.isArray(x) ? t(...x) : t(`${x}. satır`, `line ${x}`);
+    h.innerHTML = `<pre class="izk">${kod.split("\n").map((l, i) => `<span class="ln" data-n="${i + 1}">${hl(l)}</span>`).join("")}</pre><div class="izr${Array.isArray(R[0][0]) ? " c2" : ""}">${R.map(([e, v], i) => `<button data-r="${i}"><span>${et(e)}</span><code>${v} =</code><b></b></button>`).join("")}</div><div class="kpad">${rep(9, i => `<button class="chip" data-n="${i + 1}">${i + 1}</button>`)}<button class="chip" data-n="0">0</button><button class="chip gn" data-n="x">${t("Sil", "Delete")}</button></div>`;
+    const rs = all(h, "[data-r]"), paint = () => { rs.forEach((b, i) => { b.classList.toggle("on", i == sel); b.classList.remove("bad"); one(b, "b").textContent = g[i] || "?"; }); all(h, ".izk .ln").forEach((l, i) => l.classList.toggle("vu", !Array.isArray(R[sel][0]) && R[sel][0] == i + 1)); ready(g.every(Boolean)); };
+    const put = k => { if (k == "x") g[sel] = g[sel].slice(0, -1); else if (g[sel].length < 2) { g[sel] = g[sel] == "0" ? k : g[sel] + k; if (g[sel].length >= String(R[sel][2]).length && sel < R.length - 1 && !g[sel + 1]) { sel++; } } paint(); };
+    rs.forEach((b, i) => b.onclick = () => { sel = i; paint(); }); all(h, "[data-n]").forEach(b => b.onclick && 0); all(h, ".kpad [data-n]").forEach(b => b.onclick = () => put(b.dataset.n)); h.onkeydown = e => { if (/^\d$/.test(e.key)) put(e.key); else if (e.key == "Backspace") put("x"); }; paint();
+    return { check() { const i = R.findIndex((x, i) => +g[i] != x[2]); if (i < 0) return true; sel = i; paint(); rs[i].classList.add("bad"); return i ? t(`İlk yanlış adım: **${et(R[i][0])}**. Bir önceki satırdaki sayıdan yola çık.`, `The first wrong step is **${et(R[i][0])}**. Start from the number in the row above.`) + " " + t(`İpucu: ${R[i][3][0]}.`, `Hint: ${R[i][3][1]}.`) : t(`İlk adım yanlış. İpucu: ${R[i][3][0]}.`, `The first step is wrong. Hint: ${R[i][3][1]}.`); }, solve() { R.forEach((x, i) => g[i] = String(x[2])); paint(); } };
+  }
+});
+
+// ---------- 5. Robot ne yapar? / what does the robot do? ----------
+const EY = { dur: ["Durur", "Stops"], ile: ["İleri gider", "Goes forward"], sol: ["Sola döner", "Turns left"], sag: ["Sağa döner", "Turns right"], ev: ["Eve döner", "Goes home"] };
+const KI = { dur: ["dur", "stop"], ile: ["ileri", "go"], sol: ["sola", "left"], sag: ["sağa", "right"], ev: ["eve", "home"] };
+// kural: [koşul(s), kod, eylem, neden] sırayla bakılır / rules are checked in order
+const rbS = s => { const w = d => Math.min(60, Math.max(10, d * .9)), u = s.on != null, y = s.sol != null; return `<svg class="rbs" viewBox="0 12 200 ${y ? 93 : 84}" aria-hidden="true"><path class="gv" d="M84 62h32v30h-32z"/><path class="gb" d="M94 68h12l-6-8z"/>${u ? `<path class="bm" d="M100 56V${56 - w(s.on) * .62}"/><path class="dv" d="M76 ${54 - w(s.on) * .62}h48"/><text x="130" y="${Math.max(16, 46 - w(s.on) * .31)}">${s.on} cm</text>` : ""}${y ? `<path class="bm" d="M80 77H${80 - w(s.sol)}"/><path class="dv" d="M${78 - w(s.sol)} 60v34"/><text x="${80 - w(s.sol) / 2}" y="102" text-anchor="middle">${s.sol}</text><path class="bm" d="M120 77H${120 + w(s.sag)}"/><path class="dv" d="M${122 + w(s.sag)} 60v34"/><text x="${120 + w(s.sag) / 2}" y="102" text-anchor="middle">${s.sag}</text>` : ""}</svg>`; };
+Game("karar", "ot", ["Robot ne yapar?", "What does the robot do?"], ["Robotun kodu belli. Her sahnede sensörlere bak, robotun ne yapacağını bul.", "You have the robot's code. Look at the sensors in each scene and work out what it does."],
+["Kodu **yukarıdan aşağı** oku. İlk doğru çıkan koşul kazanır, altındakilere hiç bakılmaz. Hiçbiri tutmazsa `else` çalışır.\n`<` “küçükse” demek: `on < 20` yazıyorsa 20 cm **dahil değildir**.", "Read the code **from top to bottom**. The first condition that is true wins and the ones below are not even looked at. If none is true, `else` runs.\n`<` means “smaller than”: with `on < 20`, 20 cm is **not** included."],
+["Gerçek robotlarda da sıra hayat kurtarır: acil dur en üste yazılır, çünkü ilk doğru koşul kazanır.", "On real robots the order saves lives: the emergency stop goes on top, because the first true condition wins."], {
+  make(r, lv) {
+    const L = pk(r, [15, 20, 25, 30]), b = pk(r, [20, 25, 30]), N = [3, 4, 4][lv];
+    const KU = [
+      [[s => s.on < L, `on < ${L}`, "dur"], [null, "", "ile"]],
+      [[s => s.on > L, `on > ${L}`, "ile"], [s => s.sol > s.sag, "sol > sag", "sol"], [null, "", "sag"]],
+      [[s => s.acil, "acil", "dur"], [s => s.pil < b, `pil < ${b}`, "ev"], [s => s.on > L, `on > ${L}`, "ile"], [s => s.sol > s.sag, "sol > sag", "sol"], [null, "", "sag"]]][lv];
+    const bul = s => KU.findIndex(k => !k[0] || k[0](s)), sah = () => { const s = { on: pk(r, [L, L - 5, L + 5, L + 40, 8, 60]) }; if (lv) { s.sol = ri(r, 2, 14) * 5; do s.sag = ri(r, 2, 14) * 5; while (s.sag == s.sol); } if (lv > 1) { s.pil = pk(r, [b - 10, b, b + 15, 80]); s.acil = r() < .22; } return s; };
+    for (;;) { const S = Array.from({ length: N }, sah), d = S.map(bul), u = new Set(d); if (u.size < Math.min(KU.length, lv > 1 ? 4 : 2 + (lv > 0)) || !lv && !S.some(s => s.on == L) || new Set(S.map(s => JSON.stringify(s))).size < N) continue; return { S, d, lv, kural: KU.map(k => [k[1], k[2]]), b }; }
+  },
+  ui({ S, d, lv, kural }, h, { t, hl, ready }) {
+    const FN = { dur: t("dur", "stop"), ile: t("ileri", "forward"), sol: t("solaDon", "turnLeft"), sag: t("sagaDon", "turnRight"), ev: t("eveDon", "goHome") }, AD = { on: "front", sol: "left", sag: "right", pil: "battery", acil: "estop" }, ce = s => t(s, s.replace(/\b(on|sol|sag|pil|acil)\b/g, x => AD[x])), g = S.map(() => null), ey = ["dur", "ile", "sol", "sag", "ev"].filter(e => kural.some(k => k[1] == e));
+    const kod = kural.map(([c, e], i) => `${i ? "else " : ""}${c ? `if (${ce(c)}) ` : ""}${FN[e]}();`);
+    let sel = 0; h.innerHTML = `<pre class="izk">${kod.map((l, i) => `<span class="ln" data-n="${i + 1}">${hl(l)}</span>`).join("")}</pre><div class="rbt" style="--n:${S.length}">${S.map((_, i) => `<button data-s="${i}"><small>${t("Sahne", "Scene")} ${i + 1}</small><b></b></button>`).join("")}</div><div class="rbd"></div><div class="rbe">${ey.map(e => `<button class="chip" data-e="${e}">${t(...EY[e])}</button>`).join("")}</div>`;
+    const cs = all(h, ".rbt [data-s]"), ln = all(h, ".izk .ln"), paint = () => { const s = S[sel]; cs.forEach((c, i) => { c.classList.toggle("on", i == sel); c.classList.remove("bad"); one(c, "b").textContent = g[i] ? t(...KI[g[i]]) : "?"; }); one(h, ".rbd").innerHTML = rbS(s) + (lv > 1 ? `<p><span>${t("pil", "battery")} ${t("%" + s.pil, s.pil + "%")}</span><span class="${s.acil ? "ac" : ""}">${s.acil ? t("acil düğmesi BASILI", "emergency stop PRESSED") : t("acil düğmesi boşta", "emergency stop released")}</span></p>` : ""); all(h, "[data-e]").forEach(b => b.classList.toggle("on", g[sel] == b.dataset.e)); ln.forEach(l => l.classList.remove("vu")); ready(g.every(Boolean)); };
+    cs.forEach((c, i) => c.onclick = () => { sel = i; paint(); }); all(h, "[data-e]").forEach(b => b.onclick = () => { g[sel] = b.dataset.e; const n = g.findIndex(x => !x); if (n >= 0) { const j = sel; paint(); wait(() => { if (h.isConnected && sel == j) { sel = n; paint(); } }, 260); } else paint(); }); paint();
+    return { check() { const i = S.findIndex((_, i) => g[i] != kural[d[i]][1]); if (i < 0) return true; sel = i; paint(); cs[i].classList.add("bad"); const k = d[i], c = kural[k][0], y = kural.findIndex(x => x[1] == g[i]); ln[k].classList.add("vu"); return !c ? t(`${i + 1}. sahne: yukarıdaki koşulların hiçbiri tutmuyor, o yüzden en alttaki \`else\` çalışır.`, `Scene ${i + 1}: none of the conditions above is true, so the \`else\` at the bottom runs.`) : y > k ? t(`${i + 1}. sahne: \`${c}\` daha yukarıda ve doğru. İlk doğru koşul kazanır, aşağıya bakılmaz.`, `Scene ${i + 1}: \`${ce(c)}\` comes earlier and is true. The first true condition wins; the rest is skipped.`) : t(`${i + 1}. sahne: seçtiğin satırın koşulu tutmuyor. Sayıyı sınırla yeniden karşılaştır, tam sınırdaki sayı dahil değildir.`, `Scene ${i + 1}: the condition of the line you chose is not true. Compare the number with the limit again; a number exactly at the limit does not count.`); }, solve() { S.forEach((_, i) => g[i] = kural[d[i]][1]); paint(); } };
+  }
+});
+
+// ---------- 6. Akım sudoku / current sudoku ----------
 Game("kcl", "el", ["Akım sudokusu", "Current sudoku"], ["Her düğüme giren akım, çıkan akıma eşit. Soru işaretlerini bul.", "Current in equals current out at every node. Find the question marks."],
 ["Oklar akımın yönü, sayılar amper. Çapraz oklar dışarıdan gelen ya da dışarı giden akım. Bilinmeyeni **tek** olan düğümden başla: giren eksi çıkan sana cevabı verir.", "Arrows show direction, numbers are amps. Diagonal arrows are current from or to the outside. Start at a node with only **one** unknown: in minus out gives it."],
 ["Bu Kirchhoff'un akım yasası. Kartında bir hattın akımını ölçemiyorsan, komşularını ölçüp buradan bulursun.", "This is Kirchhoff's current law. If you cannot measure one branch on your board, measure its neighbours and work it out like this."], {
@@ -148,7 +205,7 @@ Game("kcl", "el", ["Akım sudokusu", "Current sudoku"], ["Her düğüme giren ak
   }
 });
 
-// ---------- 5. Direnç kutusu / resistor box ----------
+// ---------- 7. Direnç kutusu / resistor box ----------
 Game("kutu", "el", ["Direnç kutusu", "Resistor box"], ["Elindeki dirençleri seri ya da paralel bağla, istenen değeri elde et.", "Join your resistors in series or parallel until you get the value you need."],
 ["İki dirence dokun. **Seri** (arka arkaya) bağlarsan değer büyür, **paralel** (yan yana) bağlarsan ikisinden de küçülür; eşit iki direnç yarıya iner. Sonucu düğmenin üstünde görürsün, hesap yapman gerekmez. Çıkan parça yeni bir direnç gibi kullanılır.", "Tap two resistors. In **series** (one after another) the value grows; in **parallel** (side by side) it drops below both, and two equal ones halve. The button shows the result, so there is nothing to calculate. What you get acts as a new resistor."],
 ["Depoda istenen değer kalmayınca gerçekten yapılır. Paralel bağlamanın bir faydası daha var: ısı iki parçaya bölünür.", "People really do this when the right value is out of stock. Parallel has another benefit: the heat is shared by two parts."], {
@@ -171,7 +228,7 @@ Game("kutu", "el", ["Direnç kutusu", "Resistor box"], ["Elindeki dirençleri se
   }
 });
 
-// ---------- 6. Güç hattı / power rails ----------
+// ---------- 8. Güç hattı / power rails ----------
 const LOADS = [[["Raspberry Pi", "Raspberry Pi"], 12, 24, 0], [["Lidar", "Lidar"], 4, 6, 0], [["USB kamera", "USB camera"], 3, 5, 0], [["Ekran", "Display"], 3, 6, 0], [["Kontrol kartı", "Control board"], 2, 4, 0], [["Servo", "Servo"], 5, 12, 1], [["Röle kartı", "Relay board"], 2, 4, 1], [["Fan", "Fan"], 2, 4, 1], [["Telsiz", "Radio"], 3, 8, 1], [["LED şerit", "LED strip"], 6, 15, 1], [["GNSS alıcısı", "GNSS receiver"], 1, 1, 2], [["IMU kartı", "IMU board"], 1, 1, 2], [["Yük hücresi", "Load cell"], 1, 2, 2], [["Mikrofon", "Microphone"], 1, 2, 2]];
 Game("ray", "el", ["Güç hatları", "Power rails"], ["Yükleri 5 V hatlarına dağıt. Hiçbir hat sınırını aşmasın.", "Spread the loads over the 5 V rails. No rail may exceed its limit."],
 ["Bir yüke dokun, sonra hattına dokun. Regülatör en çok **%80** yüklenir: 3 A'lik olan 2,4 A taşır. **Gürültülü** yük (motor, röle, telsiz) ile **hassas** yük (GNSS, IMU) aynı hatta olamaz.", "Tap a load, then its rail. Load a regulator to **80 %** at most: a 3 A part carries 2.4 A. A **noisy** load (motor, relay, radio) and a **sensitive** one (GNSS, IMU) cannot share a rail."],
@@ -197,7 +254,7 @@ Game("ray", "el", ["Güç hatları", "Power rails"], ["Yükleri 5 V hatlarına d
   }
 });
 
-// ---------- 7. Pin planı / pin plan ----------
+// ---------- 9. Pin planı / pin plan ----------
 Game("pin", "g", ["Pin planı", "Pin plan"], ["Her işe bir pin ver. Pinin yapabildiklerine bak, iki iş aynı pine giremez.", "Give every job a pin. Check what each pin can do; two jobs cannot share one."],
 ["Bir işe dokun, sonra tablodan pin seç. TX ve RX **aynı** UART'ta, SDA ve SCL **aynı** I2C'de olmalı. LED varsa her pine takılır, onu en sona bırak. Tek seçeneği olan işten başla.", "Tap a job, then pick a pin. TX and RX must be on the **same** UART, SDA and SCL on the **same** I2C. If there is an LED, it fits any pin, so leave it for last. Start with the job that has only one option."],
 ["Kart çizmeden önce yapılan ilk iş budur; STM32'de CubeMX bunun aracıdır. Yanlış pin, kart basıldıktan sonra kabloyla düzeltilir.", "This is the first step before drawing a board; on STM32 the tool is CubeMX. A wrong pin gets fixed with a wire after the board is made."], {
@@ -226,7 +283,7 @@ Game("pin", "g", ["Pin planı", "Pin plan"], ["Her işe bir pin ver. Pinin yapab
   }
 });
 
-// ---------- 8. Dalgayı oku / read the waveform ----------
+// ---------- 10. Dalgayı oku / read the waveform ----------
 // Kolay: her aralığın altına 1 ya da 0 dokun, harf kendiliğinden çıkar. Orta: sırayı da sen çevir. Zor: I2C'de hangi cihaz çağrıldı?
 const CIH = [[["Saat", "Clock"], 0x68], [["Hareket sensörü", "Motion sensor"], 0x69], [["Ekran", "Display"], 0x3C], [["Basınç sensörü", "Pressure sensor"], 0x76], [["Sıcaklık sensörü", "Temperature sensor"], 0x48], [["Hafıza", "Memory"], 0x50], [["Mesafe sensörü", "Distance sensor"], 0x29], [["Işık sensörü", "Light sensor"], 0x23], [["Akım ölçer", "Current meter"], 0x40]], b7 = a => a.toString(2).padStart(7, "0");
 Game("dalga", "g", ["Dalgayı oku", "Read the waveform"], ["Telden bir sinyal geçti. Çizgiye bakıp ne söylediğini bul.", "A signal went down the wire. Look at the line and find out what it said."],
@@ -253,7 +310,7 @@ Game("dalga", "g", ["Dalgayı oku", "Read the waveform"], ["Telden bir sinyal ge
   }
 });
 
-// ---------- 9. Bit kasası / bit safe ----------
+// ---------- 11. Bit kasası / bit safe ----------
 Game("bit", "g", ["Bit kasası", "Bit safe"], ["Kasanın LED'lerini istenen hâle getir. Her komut bir kez kullanılır.", "Bring the safe's LEDs to the target pattern. Each command can be used once."],
 ["Üst sıra hedef, alt sıra kasanın şimdiki hâli. Bir komuta dokun, alt sıra hemen değişir. Komutun ne yaptığı altında yazıyor. Kaydırınca dışarı taşan bit kaybolur, yani **sıra önemli**.", "The top row is the target, the bottom row is the safe as it is now. Tap a command and the bottom row changes at once. What it does is written below it. Bits pushed out by a shift are lost, so **order matters**."],
 ["Register'a yazarken tam bu işlemleri kullanırsın. Sırayı karıştırınca neden yanlış pinin yandığını artık biliyorsun.", "These are the exact operations you use on registers. Now you know why the wrong pin lights up when the order is mixed."], {
@@ -270,7 +327,7 @@ Game("bit", "g", ["Bit kasası", "Bit safe"], ["Kasanın LED'lerini istenen hâl
   }
 });
 
-// ---------- 10. Görev çizelgesi / task timeline ----------
+// ---------- 12. Görev çizelgesi / task timeline ----------
 const sched = (T, L) => { const rem = T.map(() => 0), o = []; let pre = 0, late = 0; for (let k = 0; k < L; k++) { T.forEach((x, i) => { if (k >= x.o && (k - x.o) % x.p == 0) { if (rem[i]) late = 1; rem[i] += x.c; } }); let b = -1; T.forEach((x, i) => { if (rem[i] && (b < 0 || x.pr > T[b].pr)) b = i; }); if (k && o[k - 1] >= 0 && o[k - 1] != b && rem[o[k - 1]] && b >= 0) pre++; o.push(b); if (b >= 0) rem[b]--; } return { o, pre, late }; };
 Game("rtos", "al", ["Görev çizelgesi", "Task timeline"], ["Tek işlemci, birkaç görev. Her zaman biriminde hangisi çalışır? Boya.", "One processor, several tasks. Which one runs in each time slot? Paint it."],
 ["Üçgen, görevin **uyandığı** an. Hazır olanlar içinde **önceliği en büyük** olan çalışır. Daha önemlisi uyanırsa çalışan görev yarıda kesilir, sonra kaldığı yerden sürer. Kimse hazır değilse **boş**.", "A triangle marks when a task **wakes**. Among ready tasks the one with the **highest priority** runs. If a more important one wakes, the running task is cut short and resumes later. If none is ready, it is **idle**."],
@@ -288,7 +345,7 @@ Game("rtos", "al", ["Görev çizelgesi", "Task timeline"], ["Tek işlemci, birka
   }
 });
 
-// ---------- 11. Durum makinesi kur / build the state machine ----------
+// ---------- 13. Durum makinesi kur / build the state machine ----------
 Game("fsm", "al", ["Makineyi kur", "Build the machine"], ["Kuralları oku, tabloyu doldur. Her hücre: bu durumdayken bu olay olursa nereye geçilir?", "Read the rules and fill the table. Each cell: in this state, on this event, where do we go?"],
 ["Hücreye dokundukça durum değişir. Başta her hücre **aynı kal** der. Kontrol edince makineni bir senaryoyla çalıştırırım ve ilk yanlış davranışı söylerim.", "Tap a cell to change it. At first every cell says **stay**. When you check, I run your machine through a story and tell you the first wrong move."],
 ["Boş bırakılan hücre, sahada karşına çıkacak hatadır. Tabloyu doldurmak seni “peki o sırada bu olursa?” diye sormaya zorlar.", "A cell you left out is a bug waiting in the field. Filling the table forces you to ask “and what if this happens then?”"], {
@@ -300,7 +357,7 @@ Game("fsm", "al", ["Makineyi kur", "Build the machine"], ["Kuralları oku, tablo
   }
 });
 
-// ---------- 12. Parça dedektifi / part detective ----------
+// ---------- 14. Parça dedektifi / part detective ----------
 Game("parca", "el", ["Parça dedektifi", "Part detective"], ["Dört parçadan yalnız biri işe uyuyor. Diğer üçünü eleyen satırı bul.", "Only one of four parts fits the job. Find the line that rules out each of the other three."],
 ["Her parçanın kısa datasheet'ini oku. Uymayan satıra dokun: parça elenir. Gerekçe de doğru olmalı, tahmin yetmez. Ayakta tek parça kalınca kontrol et.", "Read each part's short datasheet. Tap the line that fails: the part is out. The reason must be right too, guessing is not enough. Check when one part is left standing."],
 ["Mühendis parça seçerken en iyisini aramaz; sınırı aşanı eler, kalanlardan ucuzunu alır. Tasarım toplantısında sorulan da budur: “neden bunu seçmedin?”", "Engineers do not hunt for the best part; they rule out what breaks a limit and take the cheapest that remains. Design reviews ask the same: “why not that one?”"], {
@@ -312,7 +369,7 @@ Game("parca", "el", ["Parça dedektifi", "Part detective"], ["Dört parçadan ya
   }
 });
 
-// ---------- 13. Sistemi bağla / wire the system ----------
+// ---------- 15. Sistemi bağla / wire the system ----------
 Game("graf", "ot", ["Sistemi bağla", "Wire the system"], ["Kutuların arasından ne geçiyor? Her oka doğru etiketi koy.", "What flows between the boxes? Put the right label on every arrow."],
 ["Bir etikete dokun, sonra okun üstündeki boş kutuya. Dolu kutuya dokununca etiket geri gelir. Fazladan etiketler var, hepsi kullanılmaz.", "Tap a label, then the empty box on an arrow. Tapping a filled box takes it back. There are spare labels; not all are used."],
 ["Yeni bir projeye başlayan ekip önce bu çizimi yapar. Kod, okların üstündeki isimlere göre yazılır.", "A team starting a project draws this first. The code is written around the names on the arrows."], {
@@ -325,7 +382,7 @@ Game("graf", "ot", ["Sistemi bağla", "Wire the system"], ["Kutuların arasında
     return { check() { const bad = ar.findIndex((a, k) => at[k] != a[2]), n = ar.filter((a, k) => at[k] == a[2]).length; if (bad < 0) return true; one(h, `[data-a="${bad}"]`).classList.add("bad"); return t(`${ar.length} oktan ${n} tanesi doğru. İşaretli oka bak: ${tx(B[ar[bad][0]][1]).replace("\n", " ")} ne üretir?`, `${n} of ${ar.length} arrows are right. Look at the marked one: what does ${tx(B[ar[bad][0]][1]).replace("\n", " ")} produce?`); }, solve() { ar.forEach((a, k) => at[k] = a[2]); sel = ""; paint(); } };
   }
 });
-// ---------- 14. Robot neden durdu? / why did the robot stop? ----------
+// ---------- 16. Robot neden durdu? / why did the robot stop? ----------
 // Kolay: haritaya bakıp kapanan node'u bul. Orta ve zor: yanlış panoyu okuyan node'u bul.
 const AG = [[["lidar", "lidar"], [], ["/scan"]], [["teker sayacı", "wheel counter"], [], ["/odom"]], [["haritacı", "mapper"], ["/scan", "/odom"], ["/map"]], [["yol bulucu", "planner"], ["/map"], ["/cmd_vel"]], [["motor", "motor"], ["/cmd_vel"], []]],
   AG2 = [[["kamera", "camera"], [], ["/image"]], ...AG.slice(0, 3), [["insan bulucu", "person finder"], ["/image"], ["/people"]], [["yol bulucu", "planner"], ["/map", "/people"], ["/cmd_vel"]], [["motor", "motor"], ["/cmd_vel"], []], [["kayıtçı", "recorder"], ["/image", "/map"], []]],

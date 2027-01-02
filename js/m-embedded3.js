@@ -54,7 +54,7 @@ void loop() {
   ["5", ["Sabah: 700. 500'ün üstünde, söndü.", "Morning: 700. Above 500, so off."], { v: "isik=700 yanik=false", p: "LED=0" }]]),
 N("LED'in kendi ışığı sayıyı 110 artırıyor. Lamba 300'de yanıyor. Sönme eşiği **en az** kaçın üstünde olmalı?", "The LED's own light adds 110. The lamp comes on at 300. The off threshold must be above **at least** what?", 410, 0, "", "300 + 110 = 410. Üstüne biraz pay bırakıp 500 seçtik.", "300 + 110 = 410. We chose 500 to leave some margin."),
 M("Bu lambayı daha iyi yapacak işler hangileri?", "Which changes improve this lamp?", 3, [["LDR'yi LED'i görmeyecek yere koymak", "Placing the LDR where it cannot see the LED"], ["Birkaç ölçümün ortalamasını almak", "Averaging a few readings"], ["Eşikleri gerçek yerde ölçüp yazmak", "Measuring the thresholds on site"], ["LED'in direncini çıkarmak", "Removing the LED's resistor"], ["Kodu tek satıra sıkıştırmak", "Squeezing the code onto one line"]], "İlki en ucuzu: bazen en iyi yazılım düzeltmesi, sensörü başka yere koymaktır.", "The first is cheapest: sometimes the best software fix is moving the sensor.")
-], { games: "rover1" });
+], { games: "pot2 pwm1" });
 
 LX("p-park", ["Proje 2: park sensörü", "Project 2: a parking sensor"],
 ["Yaklaştıkça daha sık öten kutu. Arabadakinin aynısı.", "A box that beeps faster as you get closer. Just like in a car."],
@@ -308,7 +308,7 @@ void oku(float t) {
 float sicaklik = 0;
 oku(sicaklik);`, 1, "`float t` fotokopi alıyor. `void oku(float *t)` ve içinde `*t = …` olmalı, çağrıda da `&sicaklik`.", "`float t` takes a photocopy. It should be `void oku(float *t)` with `*t = …`, called with `&sicaklik`."),
 O("Son 3 ölçümü fonksiyona doldurt, sonra yazdır.", "Let a function fill 3 readings, then print them.", ["int m[3];", "doldur(m, 3);", "for (int i = 0; i < 3; i++) {", "  Serial.println(m[i]);", "}"], "Dizi bir kez açılır, adresi verilir, fonksiyon doğrudan içine yazar.", "The array is opened once, its address given, and the function writes straight into it.")
-], { games: "bit0 rover1" });
+], { games: "bit0 iz1" });
 
 LX("struct", ["Struct: birbirine ait kutular", "Struct: boxes that belong together"],
 ["Dört motor, her birinin pini, hızı ve yönü. 12 ayrı değişken mi?", "Four motors, each with a pin, speed and direction. Twelve variables?"],
@@ -353,6 +353,6 @@ void dur(struct Motor m) {
 }
 dur(sol);`, 1, "Paketin tamamı fotokopilendi, fotokopideki hız sıfırlandı. `struct Motor *m` ile adres al.", "The whole package was photocopied and the copy's speed set to 0. Take the address with `struct Motor *m`."),
 N("`struct { byte id; int deger; long zaman; }` Uno'da kaç bayt? (byte 1, int 2, long 4; Uno boşluk bırakmaz)", "`struct { byte id; int deger; long zaman; }` How many bytes on the Uno? (byte 1, int 2, long 4; the Uno leaves no gaps)", 7, 0, ["bayt", "bytes"], "1 + 2 + 4. 32 bit çiplerde araya boşluk girer; bunu “C tuzakları” bölümünde göreceksin.", "1 + 2 + 4. On 32-bit chips gaps appear; you will meet that in “C traps”.")
-], { games: "bit1 rover1" });
+], { games: "bit1 iz1" });
 moveUnit(t, "C tuzakları", "C++ ile gömülü");
 }

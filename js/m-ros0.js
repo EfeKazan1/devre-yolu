@@ -77,7 +77,7 @@ B("Robot ileri gitmiyor, yerinde zıplamaya çalışıyor sanki. Hangi satır?",
 Q("Yayıncı `/hiz`'a Float32 asıyor, abone aynı panoda String bekliyor. Ne olur?", "The publisher pins Float32 on `/hiz`; the subscriber expects String there. What happens?", [["Konuşamazlar, abonenin fonksiyonu hiç çalışmaz", "They cannot talk; the subscriber's function never runs"], ["Sayı yazıya çevrilir", "The number is turned into text"], ["İkisi de kapanır", "Both shut down"], ["Yarısı gelir", "Half arrives"]], "Pano aynı ama form farklı. `ros2 topic info` türü gösterir.", "The same board but another form. `ros2 topic info` shows the type."),
 F("Dur mesajı hazırla ve yazdır.", "Prepare a stop message.", "from geometry_msgs.‹msg› import ‹Twist›\nm = Twist‹()›\nm.linear.‹x› = 0.0", ["srv", "Float32", "z", "[]"], "`.msg` mesaj formları, `.srv` servis formları içindir.", "`.msg` is for message forms, `.srv` for service forms."),
 V("Yerde giden iki tekerlekli robotta işe yarar mı?", "Is it useful on a two-wheeled ground robot?", ["Yarar", "Yes"], ["0 kalır", "Stays 0"], [["`linear.x`", true], ["`linear.y`", false], ["`angular.z`", true], ["`angular.x`", false]], "Yana kayamaz, uçamaz, takla atmaz. İleri ve dönüş yeter.", "It cannot slide sideways, fly or roll over. Forward and turn are enough.")
-], { games: "kros0:mer rover1" });
+], { games: "kros0:mer karar1" });
 
 LX("yay", ["İlk node'un: yayıncı", "Your first node: a publisher"],
 ["On iki satır Python. Hepsini tek tek açacağız.", "Twelve lines of Python. We open them one by one."],
@@ -196,7 +196,7 @@ B("`ros2 param set` “başarılı” diyor ama robotun hızı değişmiyor. Han
 P("Komutu işiyle eşle.", "Match the command to its job.", [["`ros2 param list`", ["Hangi düğmeler var?", "Which knobs exist?"]], ["`ros2 param get`", ["Düğme şu an kaçta?", "What is it set to?"]], ["`ros2 param set`", ["Düğmeyi çevir", "Turn the knob"]], ["`ros2 param dump`", ["Bütün ayarları dosyaya dök", "Write all settings to a file"]]], "`dump` ile çıkan dosyayı bir sonraki açılışta kullanabilirsin.", "You can use the dumped file at the next start."),
 Q("Robotun PID sayılarını sahada ayarlıyorsun. Parametre ne kazandırır?", "You tune the robot's PID numbers in the field. What do parameters give you?", [["Node'u durdurmadan dener, sonucu hemen görürsün", "You try values without stopping the node and see the result at once"], ["Robot daha hızlı olur", "The robot gets faster"], ["Kod kısalır", "The code gets shorter"], ["Pil uzun gider", "The battery lasts longer"]], "Bitince değerleri `.yaml`'a yaz, yoksa kapanınca unutulur.", "When done, write them to the `.yaml`, or they are forgotten at shutdown."),
 O("Yeni bir ayar eklemek.", "Adding a new setting.", [["Kodda `declare_parameter` ile tanıt", "Declare it with `declare_parameter`"], ["Kullanılan yerde `get_parameter` ile oku", "Read it with `get_parameter` where it is used"], ["Derle ve başlat", "Build and start"], ["`ros2 param set` ile farklı değerler dene", "Try values with `ros2 param set`"], ["İyi değeri `.yaml` dosyasına yaz", "Write the good value in the `.yaml`"]], "Kod bir kez değişir, ayar yüz kez.", "The code changes once, the setting a hundred times.")
-], { games: "kros1:prm rover1" });
+], { games: "kros1:prm karar1" });
 
 LX("lan", ["Launch: hepsini tek komutla aç", "Launch: open everything with one command"],
 ["Altı terminal açmaktan kurtul.", "No more opening six terminals."],

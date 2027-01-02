@@ -48,7 +48,7 @@ add("x_sense", 360, 200, hb("sensor", 70, 44, 116, 52, ["[[Algıla|Sense]]", "[[
 // ADC cetveli / the ADC ruler
 {
   let q = ""; for (let i = 0; i <= 10; i++) q += ln(`M${50 + i * 26} 96V${i % 5 ? 88 : 80}`, 2);
-  add("x_adc", 360, 170, `<rect x="50" y="96" width="130" height="16" fill="${Y}"/>` + R(50, 96, 260, 16) + q + M(50, 70, "0 V", "middle", 13) + M(180, 70, "2.5 V", "middle", 13) + M(310, 70, "5 V", "middle", 13) + M(50, 134, "0", "middle", 14) + M(180, 134, "512", "middle", 14) + M(310, 134, "1023", "middle", 14) + L(180, 30, "[[pindeki gerilim|voltage on the pin]]", "middle", 13.5) + L(180, 160, "[[analogRead'in verdiği sayı|the number from analogRead]]", "middle", 13.5));
+  add("x_adc", 360, 170, `<rect x="50" y="96" width="130" height="16" fill="${Y}"/>` + R(50, 96, 260, 16) + q + M(50, 70, "0 V", "middle", 13) + M(180, 70, "[[2,5 V|2.5 V]]", "middle", 13) + M(310, 70, "5 V", "middle", 13) + M(50, 134, "0", "middle", 14) + M(180, 134, "512", "middle", 14) + M(310, 134, "1023", "middle", 14) + L(180, 30, "[[pindeki gerilim|voltage on the pin]]", "middle", 13.5) + L(180, 160, "[[analogRead'in verdiği sayı|the number from analogRead]]", "middle", 13.5));
 }
 // Bellek kutuları ve pointer / memory boxes and a pointer
 {

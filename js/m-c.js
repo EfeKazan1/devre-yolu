@@ -35,7 +35,7 @@ B("Fonksiyon dizinin boyunu yanlış buluyor, hep ilk eleman sıfırlanıyor. Ha
 Q("`*p++` ile `(*p)++` farkı nedir?", "What is the difference between `*p++` and `(*p)++`?", [["İlki kâğıdı ilerletir, ikincisi kutunun içini artırır", "The first moves the slip, the second raises the box's content"], ["Aynı şey", "They are the same"], ["İlki hata verir", "The first is an error"], ["İkincisi p'yi siler", "The second deletes p"]], "Kafan karışırsa iki ayrı satır yaz. Kısa kod, anlaşılır koddan iyi değildir.", "If in doubt, write two lines. Short code is not better than clear code."),
 Q("Çevreyi tarayan bir sensörden 360 ölçüm aldın ve hepsini bir fonksiyona veriyorsun. `en_yakin(olcum, 360)` çağrısında kaç bayt kopyalanır (Uno)?", "A scanning sensor gave you 360 readings and you pass them with `en_yakin(olcum, 360)`. How many bytes are copied for the array on the Uno?", [["2: yalnız adres", "2: only the address"], "720", "360", "0"], "Dizi yerinde kalır, fonksiyona yeri söylenir. Pointer'ın asıl gücü bu.", "The array stays put; the function is told where it is. That is the real power of pointers."),
 O("Dizideki en büyüğü pointer ile bul.", "Find the largest in an array with a pointer.", ["int en = *p;", "for (int i = 1; i < n; i++) {", "  p++;", "  if (*p > en)", "    en = *p;", "}"], "İlk elemanla başla, ilerle, büyüğünü görünce not et.", "Start with the first, walk on, note anything larger.")
-], { games: "kard1:ptr rover2" });
+], { games: "kard1:ptr iz2" });
 
 LX("yazi", ["Yazı: sonunda 0 olan dizi", "A string: an array that ends in 0"],
 ["C'de yazı diye ayrı bir tür yoktur. Harflerin dizisi ve sonunda gizli bir 0 vardır.", "C has no separate type for text. It is an array of letters with a hidden 0 at the end."],
@@ -56,7 +56,7 @@ F("Yazıyı harf harf gönder.", "Send a text letter by letter.", "void yazi(con
 W("Ekrana ne yazar?", "What does it print?", ["E"], "`s + 1` ikinci harfin adresidir.", "`s + 1` is the address of the second letter.", { c: "const char *s = \"SENSOR\";\nprintf(\"%c\", *(s + 1));" }),
 Flash("Sonundaki 0'a bakar mı?", "Does it rely on the final 0?", ["Bakar", "Yes"], ["Bakmaz", "No"], [[["`strlen(s)`", "`strlen(s)`"], 1], [["`Serial.println(s)`", "`Serial.println(s)`"], 1], [["`sizeof(dizi)`", "`sizeof(dizi)`"], 0], [["`strcmp(a, b)`", "`strcmp(a, b)`"], 1], [["`Serial.write(tampon, 8)`", "`Serial.write(buf, 8)`"], 0]], "Ham baytlarda 0 da bir veridir, o yüzden paket gönderirken uzunluk ayrıca verilir.", "In raw bytes 0 is data too, so when sending packets you pass the length separately."),
 Q("GPS'ten gelen satır 80 harfe kadar çıkabiliyor, sen `char satir[20];` açtın. En kötü ne olur?", "A GPS line can be up to 80 letters but you have `char satir[20];`. What is the worst that can happen?", [["Fazlası yandaki değişkenlerin üstüne yazılır", "The rest overwrites neighbouring variables"], ["Fazlası kendiliğinden kesilir", "The rest is cut off by itself"], ["Dizi büyür", "The array grows"], ["Derleyici durdurur", "The compiler stops you"]], "Bu hatanın adı **buffer overflow**. Her harfi koymadan önce “yer var mı?” diye bak.", "This is a **buffer overflow**. Before storing each letter, check whether there is room.")
-], { games: "rover2 dalga0" });
+], { games: "iz2 dalga0" });
 
 after(t, "g-struct");
 LX("ok", ["Ok işareti: paketin adresiyle çalışmak", "The arrow: working with a package's address"],

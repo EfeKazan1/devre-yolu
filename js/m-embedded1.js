@@ -43,7 +43,7 @@ Q("Kartın fişini çektin, ertesi gün yeniden taktın. Programın nerede?", "Y
 V("Fiş çekilince kalır mı, gider mi?", "Unplugged: does it stay or go?", ["Kalır", "Stays"], ["Gider", "Goes"], [[["Yazdığın program", "The program you wrote"], true], [["Düğmeye kaç kez basıldığını sayan değişken", "A variable counting button presses"], false], [["Programın içindeki “Merhaba” yazısı", "The text “Hello” inside the program"], true], [["Son okunan sıcaklık", "The last temperature reading"], false]], "Programın parçası olan her şey flash'tadır ve kalır. Çalışırken oluşan sayılar RAM'dedir ve gider.", "Everything that is part of the program is in flash and stays. Numbers made while running are in RAM and go."),
 C("Çalışırken değişen sayılar hangi bölümde durur? Dokun.", "Where do numbers live while the program runs? Tap it.", "x_chip", "ram", "RAM hızlıdır ama elektrik gidince unutur. Uno'da 2 KB vardır.", "RAM is fast but forgets without power. The Uno has 2 KB of it."),
 Q("Bir gün kendi robot kartını yapacaksın. Arduino'dan mutlaka hangisini alman gerekir?", "One day you will design your own robot board. Which part of the Arduino must you take with you?", [["Siyah çipi", "The black chip"], ["Mavi plakanın kendisini", "The blue plate itself"], ["Hazır LED'i", "The built-in LED"], ["Reset düğmesini", "The reset button"]], "Program çipte çalışır. Çipi, onu besleyen birkaç parçayla kendi kartına koyarsın; buna gömülü sistem tasarlamak denir.", "The program runs in the chip. You put it on your own board with a few parts to feed it. That is embedded design.")
-], { games: "rover0" });
+], { nogame: 1 });
 
 LX("gun2", ["Volt, amper ve GND", "Volts, amps and GND"],
 ["GND nedir, neden her devrede vardır? Suyu düşünürsen kolay.", "What is GND and why is it in every circuit? Think of water and it is easy."],
@@ -59,7 +59,7 @@ Flash("Güvenli mi?", "Is it safe?", ["Güvenli", "Safe"], ["Sakın", "Never"], 
 N("Yükseklik 5 V, borunun darlığı 1000 Ω. Akım = volt ÷ ohm. Kaç miliamper? (1 amper = 1000 mA)", "Height 5 V, pipe 1000 Ω. Current = volts ÷ ohms. How many milliamps? (1 amp = 1000 mA)", 5, .1, "mA", "5 ÷ 1000 = 0,005 A = 5 mA. Buna Ohm yasası denir; elektroniğin en çok kullanacağın hesabı.", "5 ÷ 1000 = 0.005 A = 5 mA. This is Ohm's law, the sum you will use most."),
 Q("Aynı 5 V'a daha dar bir boru, 2000 Ω bağladın. Akım ne olur?", "Same 5 V, but a narrower pipe: 2000 Ω. What happens to the current?", [["Yarıya iner", "It halves"], ["İki katına çıkar", "It doubles"], ["Değişmez", "It stays the same"], ["Sıfır olur", "It becomes zero"]], "Direnç iki katı, akım yarısı: 2,5 mA.", "Twice the resistance, half the current: 2.5 mA."),
 Q("İki kartı kabloyla konuşturacaksın, her birinin pili ayrı. Hangi kabloyu mutlaka bağlarsın?", "Two boards will talk over wires, each with its own battery. Which wire is a must?", [["İki kartın GND'sini birbirine", "GND of one to GND of the other"], ["İki kartın 5 V'unu birbirine", "5 V of one to 5 V of the other"], ["Yalnız veri kablosunu", "Only the data wire"], ["Reset pinlerini", "The reset pins"]], "Sıfırları ortak değilse “5 volt” ikisi için farklı şey demektir. Ortak GND, ortak dil gibidir.", "Without a shared zero, “5 volts” means different things to each. A common GND is like a common language.", { circ: "x_uart" })
-], { games: "kcl0 rover0" });
+], { games: "kcl0" });
 
 LX("gun3", ["Pinler ve ~ işareti", "Pins and the ~ mark"],
 ["Hangi pin ne yapar? Ezberlemezsin, karttan okursun.", "What does each pin do? You do not memorise it, you read it off the board."],
@@ -80,7 +80,7 @@ Q("Motorun sinyalini 7 numaralı pine bağladın. Ya tam hız ya duruyor, arası
 Flash("Uno'da bu pin PWM verebilir mi?", "Can this Uno pin do PWM?", ["Verir", "Yes"], ["Vermez", "No"], [["~9", 1], ["8", 0], ["~3", 1], ["A0", 0], ["13", 0], ["~11", 1], ["2", 0]], "Ezber değil, ~ işaretine bakmak yeterli.", "No memorising: just look for the ~."),
 N("PWM'in doluluğu yüzde 50, pin 5 volt. Ortalama kaç volt?", "PWM at 50 percent duty on a 5 volt pin. What is the average voltage?", 2.5, .01, "V", "Zamanın yarısı 5, yarısı 0: ortalama 2,5 V. Motor da LED de bu ortalamayı hisseder.", "Half the time 5, half the time 0: 2.5 V on average. Motors and LEDs feel that average."),
 Q("0 ve 1 numaralı pinlerin yanında RX ve TX yazıyor. Yeni başlarken neden boş bırakırız?", "Pins 0 and 1 are marked RX and TX. Why leave them free at first?", [["Bilgisayarla konuşma hattı; doluysa program yüklenmeyebilir", "They are the line to the computer; if used, uploads may fail"], ["Çok gerilim verirler", "They give too much voltage"], ["Bozuk pinlerdir", "They are broken pins"], ["Yalnız GND içindir", "They are only for GND"]], "USB'den gelen program çipe bu iki pinden girer. Başka yer varken buraya bir şey takma.", "The program coming over USB enters the chip through these two. Use other pins while you can.")
-], { games: "rover0" });
+], { games: "pwm0" });
 
 LX("gun4", ["Breadboard ve ilk LED", "The breadboard and the first LED"],
 ["Lehim yapmadan devre kurmak. Hangi delik hangisine bağlı?", "Building circuits without soldering. Which hole is joined to which?"],
@@ -125,7 +125,7 @@ void loop() {
 }`, 5, "Doğrusu `digitalWrite`, büyük W ile. C dilinde büyük küçük harf farklı isim demektir.", "It should be `digitalWrite` with a capital W. In C, upper and lower case make different names."),
 V("Derleyici bu hatayı yakalar mı?", "Will the compiler catch this mistake?", ["Yakalar", "Yes"], ["Yakalamaz", "No"], [[["Noktalı virgülü unuttun", "You forgot a semicolon"], true], [["LED 12'de ama kodda 13 yazıyor", "The LED is on 12 but the code says 13"], false], [["Süslü parantezi kapatmadın", "You did not close a curly bracket"], true], [["delay(500) yerine delay(5) yazdın", "You wrote delay(5) instead of delay(500)"], false]], "Derleyici yazım hatasını görür, niyetini görmez. “Derlendi ama yanlış çalışıyor” hatalarını bulmak senin işin.", "The compiler sees spelling, not intention. Finding “it compiles but does the wrong thing” is your job."),
 Q("Yüklerken “port bulunamadı” diyor. İlk ne denersin?", "Uploading says “port not found”. What do you try first?", [["Başka bir USB kablosu", "Another USB cable"], ["Programı baştan yazmak", "Rewriting the program"], ["Kartı atmak", "Throwing the board away"], ["LED'i çevirmek", "Turning the LED around"]], "Bazı USB kabloları yalnız şarj eder, içinde veri teli yoktur. Kart ışık yakar ama bilgisayar onu göremez.", "Some USB cables only charge and have no data wires. The board lights up but the computer cannot see it.")
-], { games: "rover0" });
+], { games: "pwm0" });
 
 LX("gun6", ["İlk programı satır satır oku", "Read the first program line by line"],
 ["Kod yazmadan önce kod okumayı öğren. Bu program LED'i yakıp söndürüyor.", "Learn to read code before you write it. This program blinks an LED."],
@@ -165,5 +165,5 @@ O("LED yarım saniyede bir yanıp sönsün. Programı kur.", "Blink the LED ever
 Q("`pinMode` satırını neden `setup`'a yazdık?", "Why did we put `pinMode` in `setup`?", [["Pine rolünü bir kez söylemek yeter", "Telling the pin its role once is enough"], ["`loop`'ta yazılırsa kart bozulur", "In `loop` it would break the board"], ["`setup` daha hızlı çalışır", "`setup` runs faster"], ["Zorunlu değil, süs", "It is only decoration"]], "loop'ta da çalışırdı ama her turda boşuna aynı şeyi söylerdi. Bir kez yapılacak iş setup'a, tekrar eden iş loop'a.", "It would work in loop too, but it would repeat the same thing for nothing. One-time work goes in setup, repeated work in loop."),
 W("LED'i 8 numaralı pinden yakacaksın. Tek satır yaz.", "Light the LED on pin 8. Write the single line.", ["digitalWrite(8, HIGH);", "digitalWrite(8,HIGH);", "digitalWrite(8, HIGH)", "digitalWrite(8, 1);"], "İlk kod satırını yazdın. Noktalı virgülü unutma.", "You have written your first line of code. Mind the semicolon."),
 Q("Az önce ne yaptın?", "What did you just do?", [["Gerçek bir programı baştan sona okudum", "I read a real program from start to finish"], ["Yalnızca bir resim gördüm", "I only saw a picture"], ["Kartı bozdum", "I broke the board"], ["Bilgisayarı kapattım", "I shut the computer down"]], "Gömülüye başlayan herkes ilk gün bu programı okur. Bir sonraki bölümde kendin yazacaksın.", "Everyone who starts embedded reads this program on day one. In the next unit you write your own.")
-], { games: "rover0 rover1" });
+], { games: "pwm0" });
 }

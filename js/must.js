@@ -8,7 +8,7 @@ const add = (w, s) => s.split(" ").forEach(i => (MUST[i] = w));
 add("m", "g2 g3 g6 g8 g9 g-ptr3 g10 g11 g12 g13 g14 g20 g21 g25 g26 g27 g30 g31 g32 g34 g35");
 add("m", "g-zl g-zf g-za g-dizptr g-ok g-regptr g-uartk g-twi g-spir");
 add("t", "g-pser g-pi2c g-pspi g-parz g-tip g-dosya g-fark g-modreg g-canfiz g-hangipro");
-add("t", "g-millis g-altinda g5 g7 g15 g16 g17 g18 g19 g29 g-mavlink g-failsafe");
+add("t", "g-analog g-tilde g-pwmbas g-map g-millis g-altinda g5 g7 g15 g16 g17 g18 g19 g29 g-mavlink g-failsafe");
 // Elektronik / electronics
 add("m", "el2 el4 el-mos1 el5 el-bob1 el6 el11 el-gnd2 el-sig1 el-sig3 el15 el-sema4 el-sema9 el-sema10");
 add("t", "el-mult el-btn el-trans el-sem2 el-sem3 el-sema3 el-mos2 el-role el13 el-gnd1 el-gnd3 el-sig2 el-pcb1 el-pcb2 el18 el-sema5");

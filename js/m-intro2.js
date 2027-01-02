@@ -14,7 +14,7 @@ Flash("Algılayan mı, uygulayan mı?", "Does it sense or act?", ["Algılar", "S
   [["Geri besleme", "Feedback"], ["Yaptığın işin sonucuna yeniden bakmak. Gözü kapalı yürümemek.", "Looking again at the result of what you did. Not walking with eyes shut."], ["Sonuca bakıp düzeltmek", "Checking the result and correcting"]],
   [["Otonomi", "Autonomy"], ["Sen her adımı söylemeden işi bitirebilmesi.", "Finishing the job without you giving every step."], ["Kendi başına iş bitirmek", "Getting the job done alone"]]),
 O("Süpürge duvara yaklaşıyor. Sırala.", "The vacuum approaches a wall. Put it in order.", [["Sensör “20 cm” dedi", "The sensor says “20 cm”"], ["Kod “30'dan az, dön” dedi", "The code says “under 30, turn”"], ["Sağ motor yavaşladı", "The right motor slows"], ["Süpürge döndü", "The vacuum turns"], ["Sensör yeniden baktı: “80 cm”", "The sensor looks again: “80 cm”"]], "Son adım en önemlisi. Bakmadan devam eden robot, kurulu oyuncaktır.", "The last step matters most. A robot that does not look again is a wind-up toy."),
-Oyun("rover", 0)
+Oyun("karar", 0)
 ]);
 
 Intro(t, "Python okumak", "tan2", ["Tanıtım: yılan değil, komedi", "Introduction: a comedy, not a snake"],
@@ -170,7 +170,7 @@ Q("Çırağın çayı taşırmaması için hangi cümle eksikti?", "Which senten
   [["Koşul", "Condition"], ["Cevabı evet ya da hayır olan soru. `if` ile yazılır.", "A question answered by yes or no. Written with `if`."], ["Evet ya da hayır sorusu", "A yes or no question"]],
   [["Döngü", "Loop"], ["Bir koşul bozulana kadar aynı adımları tekrar etmek.", "Repeating the same steps until a condition breaks."], ["Bitene kadar tekrar", "Repeat until done"]],
   [["Fonksiyon", "Function"], ["Adı olan küçük bir tarif. Bir kez yaz, istediğin yerde çağır.", "A small recipe with a name. Write it once, call it anywhere."], ["Adı olan küçük tarif", "A small recipe with a name"]]),
-Oyun("rover", 0)
+Oyun("iz", 0)
 ]);
 
 Intro(t, "Algoritma kurmak", "tan2", ["Tanıtım: küçük Gauss'un kısa yolu", "Introduction: young Gauss's shortcut"],
@@ -221,7 +221,7 @@ I("1956'da **Edsger Dijkstra** nişanlısıyla alışverişten yorulup Amsterdam
 I("Göle bir taş at: halka her yöne eşit yayılır ve kıyıya ilk varan yer en yakın olandır. Bu **BFS**.\nSuyun yarısı çamursa halka orada yavaşlar: **Dijkstra**. Hedefin yönünü biliyorsan halkayı o tarafa doğru itersin: **A***. Aşağıda ağırlığı değiştir, kaç kareye bakıldığını izle.", "Throw a stone in a lake: the ring spreads evenly and the first shore it touches is the nearest. That is **BFS**.\nIf half the lake is mud the ring slows there: **Dijkstra**. If you know the goal's direction you push the ring that way: **A***. Change the weight below and watch how many squares it visits.", { h: ["Göle atılan taş", "A stone in the lake"], sim: "astar" }),
 N("Robot (0,0)'da, hedef (3,2)'de. Engel yok, yalnız dört yöne adım atabiliyor. En az kaç adım?", "The robot is at (0,0), the goal at (3,2). No obstacles, moves in four directions only. How many steps at least?", 5, 0, ["adım", "steps"], "3 sağa + 2 yukarı = 5. A*'ın “hedefe kalan” tahmini de işte bu sayıdır.", "3 right + 2 up = 5. A*'s guess of the distance left is exactly this number."),
 P("Yöntemi sahnesiyle eşle.", "Match the method to its scene.", [["BFS", ["Her adımın bedeli aynı", "Every step costs the same"]], ["Dijkstra", ["Bazı yollar daha pahalı", "Some roads cost more"]], ["A*", ["Hedefin yönü de biliniyor", "The goal's direction is known too"]], [["Dinamik programlama", "Dynamic programming"], ["Küçük cevapları saklayıp büyüğü kurmak", "Saving small answers to build the big one"]]], "Hepsi birbirinin geliştirilmiş hâli. Sırayla gideceksin.", "Each improves on the one before. You will take them in order."),
-Oyun("yol", 0)
+Q("Halka robottan 1, 2, 3 diye yayılıyor ve bayrağa 7 numaralı halkayla varıyor. Bu ne demek?", "The ring spreads from the robot as 1, 2, 3 and reaches the flag as ring number 7. What does that mean?", [["En kısa yol 7 adım", "The shortest way is 7 steps"], ["Haritada 7 engel var", "There are 7 obstacles on the map"], ["Robot 7 saniyede varır", "The robot arrives in 7 seconds"], ["Yol yok", "There is no way"]], "Halkanın numarası, oraya en az kaç adımda varıldığını söyler. BFS bu yüzden ilk vardığı yolu en kısa sayabilir.", "The number of the ring is the fewest steps needed to get there. That is why BFS can trust the first way it finds to be the shortest.")
 ]);
 
 Intro(t, "Çipte verimli kod", "tan6", ["Tanıtım: “bu da ne?” yazan satır", "Introduction: the line that says “what is this?”"],
