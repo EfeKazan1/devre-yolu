@@ -42,17 +42,25 @@ const FON = [["sari", "#ffc72e"], ["koyu", "#575039"], ["krem", "#fff6d8"]]; // 
 const figur = (f, fon, cls = "") => `<svg class="fgr f-${FON[fon] ? fon : 0} ${cls}" viewBox="-4 -4 72 72" aria-hidden="true"><path class="fn" fill="${(FON[fon] || FON[0])[1]}" d="M-4 -4H68V54L54 68H-4Z"/>${(FIG[f] || FIG.civata)[1]}</svg>`;
 
 // ---------- sesler / sounds ----------
-// İlk dokunuşta açılır. iPhone'da sessiz anahtarı kapatır, çalan müziği kesmez. / opens on the first tap; respects the iPhone mute switch and mixes with music
+// İlk dokunuşta açılır. iPhone'da oturum türü "ambient": telefon sessizdeyken susar, çalan müziği kesmez.
+// Opens on the first tap. On iPhone the session type is "ambient": silent mode mutes it and your music keeps playing.
 const SES = (() => {
-  let ac = null, acik = () => true, son = "";
+  let ac = null, acik = () => true, son = "", bayat = false;
   const ON = [0, 2, 4, 7, 9, 12, 14, 16], hz = n => 440 * 2 ** ((n - 69) / 12);
-  const nota = (f, b, s, g = .5, tip = "triangle", f2) => { const o = ac.createOscillator(), k = ac.createGain(), t = ac.currentTime + b; o.type = tip; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + s); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(g * .28, t + .012); k.gain.exponentialRampToValueAtTime(.0004, t + s); o.connect(k).connect(ac.destination); o.start(t); o.stop(t + s + .03); };
+  const nota = (f, b, s, g = .5, tip = "triangle", f2) => { const o = ac.createOscillator(), k = ac.createGain(), t = ac.currentTime + .015 + b; o.type = tip; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + s); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(g * .5, t + .012); k.gain.exponentialRampToValueAtTime(.0004, t + s); o.connect(k).connect(ac.destination); o.start(t); o.stop(t + s + .03); };
   const PARCA = {
     dogru: n => { const k = ON[Math.min(n || 0, 5)]; nota(hz(72 + k), 0, .13); nota(hz(79 + k), .085, .26, .55); }, // üst üste doğruda ses yükselir / rises with a streak
-    yanlis: () => { nota(hz(55), 0, .2, .6, "triangle", hz(53)); nota(hz(50), .13, .28, .6, "triangle", hz(48)); },
+    yanlis: () => { nota(hz(67), 0, .17, .6, "triangle", hz(65)); nota(hz(62), .13, .28, .65, "triangle", hz(59)); },
     tik: () => nota(hz(88), 0, .05, .28), cift: () => { nota(hz(79), 0, .07, .35); nota(hz(84), .05, .1, .35); }, ipucu: () => { nota(hz(76), 0, .1, .35, "sine"); nota(hz(81), .09, .2, .4, "sine"); },
     tur: () => [67, 72, 76].forEach((n, i) => nota(hz(n), i * .1, .24, .5)),
-    bitti: () => { [60, 64, 67, 72].forEach((n, i) => nota(hz(n), i * .1, .22, .5)); [72, 76, 79, 84].forEach((n, i) => nota(hz(n), .46 + i * .015, .75, .3)); nota(hz(48), .46, .7, .45); }
+    bitti: () => { [60, 64, 67, 72].forEach((n, i) => nota(hz(n), i * .1, .22, .5)); [72, 76, 79, 84].forEach((n, i) => nota(hz(n), .46 + i * .015, .75, .3)); nota(hz(60), .46, .7, .4); }
   };
-  return { bagla: f => acik = f, son: () => son, cal(ad, n) { son = ad; if (!acik()) return; try { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {} ac = new A(); } const git = () => PARCA[ad](n); ac.state == "running" ? git() : ac.resume().then(git, () => {}); } catch {} } };
+  const kur = () => { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {} try { ac?.close?.()?.catch?.(() => {}); } catch {} ac = new A(); bayat = false; const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0); return true; };
+  // Ses motorunu hazır eder; gerekirse yeniden kurar. iOS arka plandan dönünce "çalışıyor" deyip susabiliyor. / wakes or rebuilds the engine
+  // Her dokunuşta resume yeniden çağrılır: iOS yalnız dokunuşun içinden gelen isteği kabul eder. / resume is called again on every tap, iOS only honours calls made inside one
+  const hazir = () => { if ((!ac || bayat || ac.state == "closed") && !kur()) return Promise.resolve(false); const ben = ac; if (ben.state == "running") return Promise.resolve(true); return new Promise(r => { const bak = () => ben.state == "running" && r(true); ben.addEventListener?.("statechange", bak); Promise.resolve(ben.resume()).then(bak, () => {}); setTimeout(() => r(ben.state == "running"), 700); }); };
+  const dokun = () => { if (acik() && (!ac || bayat || ac.state != "running")) hazir().catch(() => {}); };
+  ["touchend", "click", "keydown"].forEach(e => addEventListener(e, dokun, { capture: true, passive: true })); document.addEventListener("visibilitychange", () => { if (document.hidden) bayat = true; }); addEventListener("pageshow", e => { if (e.persisted) bayat = true; });
+  const cal = (ad, n) => { son = ad; if (!acik()) return Promise.resolve(false); return hazir().then(v => { if (v) PARCA[ad](n); else bayat = true; return v; }).catch(() => false); };
+  return { bagla: f => acik = f, son: () => son, cal, _: () => ac };
 })();
