@@ -242,7 +242,7 @@ img{max-width:100%;display:block;user-select:none;-webkit-user-drag:none}
 /* fotoğraflar siyah beyaz; kart turu renkli kalır / list photos in black and white, the board tour keeps its colours */
 .mk{display:inline-block;background:var(--y);color:#14130f;font:700 11.5px/1 Figtree,system-ui,sans-serif;padding:3px 8px 3px 6px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}.pad em+.mk{margin-left:2px}@media(max-width:619px){.cur em:has(+.mk){display:none}.cur .mk{margin-left:auto!important}}.lock .mk{background:none;color:var(--y);padding:3px 0;clip-path:none}
 .brief .ms{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 0 10px}.brief .mk{font-size:14px;padding:5px 12px 5px 9px}
-.mst{margin:22px 0 10px}.mst em{font-style:normal;font-weight:500;color:var(--dim);margin-left:4px}.chip[data-th][aria-pressed=true],.chip[data-lg][aria-pressed=true],.chip[data-must][aria-pressed=true],.chip[data-g][aria-pressed=true]{background:var(--y);border-color:var(--y);color:#14130f;font-weight:700}
+.mst{margin:22px 0 10px}.mst em{font-style:normal;font-weight:500;color:var(--dim);margin-left:4px}.chip[data-ses][aria-pressed=true],.chip[data-th][aria-pressed=true],.chip[data-lg][aria-pressed=true],.chip[data-must][aria-pressed=true],.chip[data-g][aria-pressed=true]{background:var(--y);border-color:var(--y);color:#14130f;font-weight:700}
 
 /* tema geçişi: çapraz perde / theme change: a diagonal wipe */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){animation:sw .55s cubic-bezier(.6,0,.2,1)}
