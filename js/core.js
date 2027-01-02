@@ -38,7 +38,7 @@ const Flash = (a, b, yes, no, rows, x, y, o = {}) => ({ k: "flash", q: [a, b], y
 const Pic = (a, b, pics, x, y, o = {}) => ({ k: "pic", q: [a, b], pics, ex: [x, y], ...o });
 // Oyun: js/oyun.js içindeki bulmaca. lv 0 kolay, 1 orta, 2 zor
 const Oyun = (g, lv = 0) => ({ k: "game", g, lv });
-const TEACH = ["info", "brief", "b2", "tour", "walk"], scored = s => !TEACH.includes(s.k), examable = s => scored(s) && !["game", "tune"].includes(s.k);
+const TEACH = ["info", "brief", "b2", "tour", "walk", "anim"], scored = s => !TEACH.includes(s.k), examable = s => scored(s) && !["game", "tune"].includes(s.k);
 const _ = (v, tol = 0) => ({ v, tol });              // datasheet '?' hücresi / blank cell
 const track = (id, tr, en, tag) => { const t = { id, n: [tr, en], tag, units: [], all: [] }; TRACKS.push(t); return t; };
 const unit = (t, tr, en, ds, de) => t.units.push({ n: [tr, en], d: [ds, de], ls: [] });

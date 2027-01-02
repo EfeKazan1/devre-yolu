@@ -39,6 +39,9 @@ E-posta ve şifreyle hesap açarsan ilerlemen telefonda ve bilgisayarda aynı ka
 - ROS 2 sıfırdan: node, topic, servis, action, parametre ve launch, hepsi tek bir kaplumbağa üstünde
 - Ekranda okunan 16 datasheet özeti (ATmega328P, IRLZ44N, MPU-6050, BMS...) ve ATmega328P'den 39 register sayfası ve tablo
 - Gömülü yol sıfırdan başlar: önce Arduino ve küçük projeler, sonra bitler, sonra DDRB ve PORTB, derleyici ve linker, datasheet okumak ve timer. UART, I2C ve SPI önce Arduino ile, sonra register'larla anlatılır, Modbus ve CAN STM32'den sonra gelir
+- 20 canlı anlatım: PWM, kesme, I2C, pointer, H köprüsü, PID, SLAM gibi zor konular bir dakikadan kısa, adım adım çizilen sahnelerle. Video değil, internetsiz de çalışır
+- Maskot Cıvata: takılınca ipucu verir, cevabı söylemez. Sesler ayarlardan kapanır
+- Profil: isteğe bağlı takma ad ve 13 hazır figür. Soyadı ya da fotoğraf istemez
 - Hesap makinesi istemez: sorular mantık ister, telefonda dokunarak cevaplanır
 - Şema okuma, devreyi kendin bağlama, arıza masası, günlük sınav, yanlışların tekrarı
 - VS Code'da yazılan 18 C ve Python görevi: Lab > Kod görevleri

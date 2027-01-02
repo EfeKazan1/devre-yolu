@@ -21,7 +21,5 @@
 #hs-x label{display:block;font-weight:600;margin-bottom:6px}#hs-x>div{display:flex;gap:10px;max-width:480px;flex-wrap:wrap}#hs-x input{flex:1 1 200px;width:auto}#hs-x .btn{min-height:52px}#hs-x p{margin:10px 0 0;font-weight:600}
 .hs-p{position:relative}.hs-p.wt::after{content:"";position:absolute;right:5px;top:9px;width:8px;height:8px;background:var(--sol)}.hs-p .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wel .pfoot .lnk{display:block;margin:8px auto 0}@media(max-width:640px){.hs-q{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:start;gap:4px 14px}.hs-q::before{margin-top:4px}.hs-q .btn{grid-column:2;grid-row:2;justify-self:start;margin-top:8px}.hs-q .kx{grid-column:3;grid-row:1}}.mvd{margin-top:24px}.mvd summary{font-weight:600}
-/* dar ekranda tema düğmesi tek simge olur, hesap simgesine yer açılır / one theme icon on narrow screens makes room */
-@media(max-width:519px){.row:has(.hs-p) .thm{grid-template-columns:1fr;border:0}.row:has(.hs-p) .thm .on{display:none}.row:has(.hs-p) .thm button{width:42px;height:44px}}
 @media(min-width:1000px){.hs-p.wt::after{right:auto;left:18px;top:2px;background:var(--al)}}
 @media(prefers-reduced-motion:reduce){.hs-s .p{display:none}}
